@@ -23,7 +23,7 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
         //? if <1.21.9 {
         super.setFormatter() { str, i -> textRenderProvider(str, i).visualOrderText }
         //?} else {
-        //?}
+        /**///?}
     }
 
     fun textRenderProvider(str: String, i: Int): Component {

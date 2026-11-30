@@ -1,5 +1,7 @@
 package com.flooferland.ttvoice.mixin
 
+// TODO: Add mixins back in
+/*
 import net.fabricmc.loader.api.FabricLoader
 import org.objectweb.asm.tree.ClassNode
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin
@@ -15,10 +17,10 @@ class MixinPlugin : IMixinConfigPlugin {
         val mixins = mutableListOf<String>()
         val figuraBuild = run {
             //? if has_figura {
-            true
-            //?} else {
-            /*false
-            *///?}
+            /*true
+            *///?} else {
+            false
+            //?}
         }
 
         mixins.add("RenderEventsAccessor")
@@ -38,10 +40,10 @@ class MixinPlugin : IMixinConfigPlugin {
         val shortName = mixinName.replace("com.flooferland.ttvoice.", "")
         val figuraBuild = run {
             //? if has_figura {
-            true
-            //?} else {
-            /*false
-            *///?}
+            /*true
+            *///?} else {
+            false
+            //?}
         }
 
         // Figura conditional compilation
@@ -56,3 +58,4 @@ class MixinPlugin : IMixinConfigPlugin {
     override fun preApply(p0: String?, p1: ClassNode?, p2: String?, p3: IMixinInfo?) {}
     override fun postApply(p0: String?, p1: ClassNode?, p2: String?, p3: IMixinInfo?) {}
 }
+*/

@@ -1,38 +1,18 @@
-val java = if (stonecutter.eval(stonecutter.current.version, ">=1.20.5"))
-    JavaVersion.VERSION_21 else JavaVersion.VERSION_17
+import org.gradle.kotlin.dsl.minecraft
+
+// Based on Kiku's Stonecutter template thank you Kiku :3 :3
+// https://github.com/stonecutter-versioning/stonecutter-template-fabric/blob/main/build.gradle.kts
+
+val java = when {
+    stonecutter.eval(stonecutter.current.version, ">=26.1") -> JavaVersion.VERSION_25
+    stonecutter.eval(stonecutter.current.version, ">=1.20.5") -> JavaVersion.VERSION_21
+    else -> JavaVersion.VERSION_17
+}
 val kotlinVersion = "2.3.10"
-val loader = stonecutter.current.project.split("-").last()
+val loader = sc.current.project.split("-").last()
 val isFabric = loader == "fabric"
 val isNeoforge = loader == "neoforge"
-val hasFigura = isFabric && stonecutter.eval(stonecutter.current.version, "<=${property("latest_figura_mc_version")}")
-
-plugins {
-    kotlin("jvm") version "2.3.10"
-    id("com.google.devtools.ksp") version "2.3.5"
-    id("dev.kikugie.stonecutter")
-    id("dev.kikugie.fletching-table.fabric") version "0.1.0-alpha.22"
-    id("dev.kikugie.fletching-table.neoforge") version "0.1.0-alpha.22"
-    id("fabric-loom") version "1.15-SNAPSHOT"
-    id("me.modmuss50.mod-publish-plugin") version "1.1.0"
-    /*if (isNeoforge) {
-        id("net.neoforged.moddev") version "2.0.120"
-    }*/
-}
-
-val minecraft = stonecutter.current.version
-val modVersion = property("mod.version") as String
-group = "com.flooferland"
-version = "${modVersion}+$minecraft"
-base {
-    archivesName.set(property("mod.id") as String)
-}
-val isAlpha = "alpha" in modVersion
-val isBeta = "beta" in modVersion
-
-fun versionedDep(name: String): String {
-    val name = "deps.$minecraft.$name"
-    return findProperty(name) as? String ?: error("Unable to find versioned property '$name' for Minecraft $minecraft")
-}
+val hasFigura = false // isFabric && sc.current.parsed <= property("latest_figura_mc_version")
 
 stonecutter {
     constants["fabric"] = isFabric
@@ -40,19 +20,36 @@ stonecutter {
     constants["has_figura"] = hasFigura
 }
 
-fletchingTable {
-    mixins.create("client") {
-        mixin("default", "ttvoice.mixins.json")
-    }
+plugins {
+    kotlin("jvm") version "2.3.10"
+    id("com.google.devtools.ksp") version "2.3.5"
+    id("dev.kikugie.loom-back-compat")
+    id("me.modmuss50.mod-publish-plugin") version "1.1.0"
+    kotlin("kapt") version "2.3.10"
 }
+
+version = "${sc.properties["mod.version"]}+${sc.current.version}"
+base.archivesName = sc.properties["mod.id"]
+
+val isAlpha = "alpha" in version.toString()
+val isBeta = "beta" in version.toString()
+
+val requiredJava: JavaVersion = when {
+    sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
+    sc.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
+    sc.current.parsed >= "1.18" -> JavaVersion.VERSION_17
+    sc.current.parsed >= "1.17" -> JavaVersion.VERSION_16
+    else -> JavaVersion.VERSION_1_8
+}
+
+// Used for publishing on Modrinth and Curseforge
+val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
+    ?.asList().orEmpty().map { it.toString() }
 
 evaluationDependsOnChildren()
 
 repositories {
     mavenCentral()
-
-    // Mappings
-    maven("https://maven.parchmentmc.org") { name = "ParchmentMC" }
 
     // Simple Voice Chat
     maven("https://maven.maxhenkel.de/releases")
@@ -106,48 +103,53 @@ tasks.register("generateNativesIndex") {
         })
     }
 }
-
 tasks.processResources {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
     dependsOn("generateNativesIndex")
-    from(nativesIndexDir) {
-        into("")
-    }
+    from(nativesIndexDir) { into("") }
 }
 
-fun dep(name: String): String = property("deps.${name}") as String
+fun dep(name: String): String = sc.properties.getOrNull("deps.${name}").orEmpty()
+fun versionedDep(name: String): String = sc.properties.getOrNull("${sc.current.version}.deps.${name}").orEmpty()
 dependencies {
-    @Suppress("UnstableApiUsage")
-    mappings(loom.layered() {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-$minecraft:${versionedDep("parchment")}@zip")
-    })
-    minecraft("com.mojang:minecraft:${minecraft}")
+    minecraft("com.mojang:minecraft:${sc.current.version}")
+
+    /*if (sc.current.parsed < "26.1") {
+        @Suppress("UnstableApiUsage")
+        mappings(loom.layered {
+            officialMojangMappings()
+            parchment("org.parchmentmc.data:parchment-${sc.current.version}:${versionedDep("parchment")}@zip")
+        })
+    } else {
+        loomx.applyMojangMappings()
+    }*/
+    loomx.applyMojangMappings()
+
     implementation("org.jetbrains.kotlin:kotlin-reflect:${kotlinVersion}")
+
     if (isFabric) {
         if (dep("fabric_language_kotlin").split("+")[1] != "kotlin.$kotlinVersion") {
             error("Fabric Language Kotlin and Kotlin version do not match up")
         }
-        modImplementation("net.fabricmc:fabric-loader:${dep("fabric_loader")}")
-        modImplementation("net.fabricmc.fabric-api:fabric-api:${versionedDep("fabric_api")}")
-        modImplementation("net.fabricmc:fabric-language-kotlin:${dep("fabric_language_kotlin")}")
+        implementation("net.fabricmc:fabric-loader:${dep("fabric_loader")}")
+        implementation("net.fabricmc.fabric-api:fabric-api:${versionedDep("fabric_api")}")
+        implementation("net.fabricmc:fabric-language-kotlin:${dep("fabric_language_kotlin")}")
     } else if (isNeoforge) {
-        modImplementation("net.neoforged:neoforge:${dep("neoforge")}")
+        implementation("net.neoforged:neoforge:${dep("neoforge")}")
     }
 
     // Config
     implementation("com.moandjiezana.toml:toml4j:${dep("toml4j")}")
     include("com.moandjiezana.toml:toml4j:${dep("toml4j")}")
-    modApi("com.terraformersmc:modmenu:${versionedDep("mod_menu")}")
+    api("com.terraformersmc:modmenu:${versionedDep("mod_menu")}")
 
     // Simple voice chat
-    modImplementation("de.maxhenkel.voicechat:voicechat-api:${versionedDep("simple_voice_chat_api")}")
-    modImplementation("maven.modrinth:simple-voice-chat:$loader-${minecraft}-${versionedDep("simple_voice_chat")}")
-            
+    implementation("de.maxhenkel.voicechat:voicechat-api:${versionedDep("simple_voice_chat_api")}")
+    implementation("maven.modrinth:simple-voice-chat:${versionedDep("simple_voice_chat")}")
+
     // Figura integration
     if (hasFigura) {
-        compileOnly("org.figuramc:figura-fabric:${dep("figura")}+${minecraft}")
+        compileOnly("org.figuramc:figura-fabric:${dep("figura")}+${sc.current.version}")
     }
     compileOnly("com.github.FiguraMC.luaj:luaj-core:${dep("luaj")}")
     compileOnly("com.github.FiguraMC.luaj:luaj-jse:${dep("luaj")}")
@@ -156,101 +158,118 @@ dependencies {
     include("io.github.llamalad7:mixinextras-$loader:${dep("mixin_extras")}")
 
     // Outside dependencies
-    modRuntimeOnly("me.djtheredstoner:DevAuth-$loader:${dep("dev_auth")}")
+    runtimeOnly("me.djtheredstoner:DevAuth-$loader:${dep("dev_auth")}")
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
     implementation("net.java.dev.jna:jna-platform:${dep("jna")}")
 
     // Testing
     testImplementation("net.fabricmc:fabric-loader-junit:${dep("fabric_loader")}")
     testImplementation("io.kotest:kotest-runner-junit5:${dep("junit")}")
+    testImplementation(kotlin("test"))
 }
 
-tasks.withType<ProcessResources>().configureEach {
-    duplicatesStrategy = DuplicatesStrategy.WARN
-    filteringCharset = "UTF-8"
-
-    val fabricLanguageKotlin = "${dep("fabric_language_kotlin")}+kotlin.$kotlinVersion"
-    val voiceChatMod = "${minecraft}-${versionedDep("simple_voice_chat")}"
-    val properties = mapOf(
-        "minecraft" to versionedDep("minecraft_range"),
-        "version" to version as String,
-        "java" to java.toString(),
-        "kotlin" to kotlinVersion,
-        "fabric_loader" to dep("fabric_loader"),
-        "fabric_language_kotlin" to fabricLanguageKotlin,
-        "voicechat_mod" to voiceChatMod,
-        "mod_menu" to versionedDep("mod_menu"),
-        "figura" to dep("figura"),
-        "archivesName" to base.archivesName.get(),
-        "archivesBaseName" to base.archivesName.get()
-    )
-    properties.forEach() { (k, v) ->
-        inputs.property(k, v)
-    }
-
-    exclude("**/*.lnk")
-    filesMatching("fabric.mod.json") {
-        expand(properties)
-    }
-    filesMatching("${base.archivesName.get()}.client.mixins.json") {
-        expand(properties)
+loom {
+    runConfigs.all {
+        preferGradleTask = true
+        generateRunConfig = true
+        runDirectory = rootProject.file("run") // Shares the run directory between versions
+        jvmArguments.add("-Dmixin.debug.export=true") // Exports transformed classes for debugging
     }
 }
 
 java {
     withSourcesJar()
-    targetCompatibility = java
-    sourceCompatibility = java
-}
-tasks.remapSourcesJar {
-    duplicatesStrategy = DuplicatesStrategy.WARN
-}
-tasks.named<Jar>("sourcesJar") {
-    // Needed, and kind of annoying.
-    // Can lead to bugs where things don't update properly
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    targetCompatibility = requiredJava
+    sourceCompatibility = requiredJava
+
+    toolchain {
+        vendor = JvmVendorSpec.ADOPTIUM
+        languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
+    }
 }
 
 kotlin {
-    jvmToolchain(java.ordinal + 1)
+    jvmToolchain(java.majorVersion.toInt())
 }
 
-tasks.jar {
-    inputs.property("archivesName", base.archivesName.get())
-
-    from("LICENSE") {
-        rename { "${it}_${base.archivesName}" }
+tasks {
+    named<ProcessResources>("processClientResources") {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
-    from("LICENSE-EX") {
-        rename { "${it}_${base.archivesName}" }
-    }
-}
+    processResources {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        dependsOn("generateNativesIndex")
+        from(nativesIndexDir) { into("") }
 
-tasks.test {
-    useJUnitPlatform()
+        fun MutableMap<String, String>.register(key: String, value: String) {
+            inputs.property(key, value)
+            set(key, value)
+        }
+
+        val fabricLanguageKotlin = "${dep("fabric_language_kotlin")}+kotlin.$kotlinVersion"
+        val voiceChatMod = "${sc.current.version}-${versionedDep("simple_voice_chat")}"
+        val props = mapOf(
+            "minecraft" to sc.properties["${sc.current.version}.mod.mc_compat"],
+            "version" to version as String,
+            "kotlin" to kotlinVersion,
+            "fabric_loader" to Regex("\\d+\\.\\d+").find(sc.properties["deps.fabric_loader"])!!.value,
+            "fabric_language_kotlin" to fabricLanguageKotlin,
+            "voicechat_mod" to voiceChatMod,
+            "mod_menu" to versionedDep("mod_menu"),
+            "figura" to dep("figura"),
+            "archivesName" to base.archivesName.get(),
+            "archivesBaseName" to base.archivesName.get()
+        )
+        props.forEach() { (k, v) ->
+            inputs.property(k, v)
+        }
+
+        exclude("**/*.lnk")
+        filesMatching("fabric.mod.json") { expand(props) }
+
+        val mixinJava = "JAVA_${requiredJava.majorVersion}"
+        filesMatching("*.mixins.json") { expand("java" to mixinJava) }
+    }
+
+    // Includes the license file in the built mod
+    withType<Jar> {
+        val name = sc.properties["mod.id"]
+        inputs.property("mod_id", name)
+        from("../../LICENSE") { rename { "$it-$name" } }
+        from("../../LICENSE_EXT") { rename { "$it-$name" } }
+    }
+
+    register<Copy>("buildAndCollect") {
+        group = "build"
+        description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
+
+        inputs.property("version", sc.properties["mod.version"])
+        // loomx.mod(Sources)Jar returns the jar task for the applied loom variant
+        from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
+        into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
+    }
 }
 
 publishMods {
     // Utils
-    fun versionList(prop: String) = versionedDep(prop)
-        .split(',')
-        .map { it.trim() }
+    val modVersion = sc.properties["mod.version"]
 
     // Release
-    val stableMcVersions = versionList("minecraft_lists")
-    displayName.set("$modVersion for ${stableMcVersions.joinToString(", ") }")
-    file.set(tasks.remapJar.get().archiveFile)
+    displayName.set("$modVersion for ${compatibleVersions.joinToString(", ")}")
+    //// file.set(tasks.remapJar.get().archiveFile)
     changelog.set(
         rootProject.file("changelogs/$modVersion.md")
             .takeIf { it.exists() }
             ?.readText()
             ?: "No changelog provided."
     )
-    type.set(when {
-        isAlpha -> ALPHA
-        isBeta -> BETA
-        else -> STABLE
-    })
+    type.set(
+        when {
+            isAlpha -> ALPHA
+            isBeta -> BETA
+            else -> STABLE
+        }
+    )
     modLoaders.add("fabric")
     // dryRun = true
 
@@ -261,7 +280,7 @@ publishMods {
         modrinth {
             projectId.set(modrinthId)
             accessToken.set(modrinthToken)
-            minecraftVersions.addAll(stableMcVersions)
+            minecraftVersions.addAll(compatibleVersions)
 
             // TODO: Figure out a nice/safe way to add versions to the dependencies
             requires { slug.set("fabric-api") }
@@ -279,7 +298,7 @@ publishMods {
         curseforge {
             projectId.set(curseforgeId)
             accessToken.set(curseforgeToken)
-            minecraftVersions.addAll(stableMcVersions)
+            minecraftVersions.addAll(compatibleVersions)
 
             // TODO: Figure out a nice/safe way to add versions to the dependencies
             requires { slug.set("fabric-api") }

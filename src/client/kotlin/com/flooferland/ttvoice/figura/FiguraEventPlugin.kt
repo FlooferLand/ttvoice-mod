@@ -1,7 +1,7 @@
 package com.flooferland.ttvoice.figura
 
 //? if has_figura {
-import com.flooferland.ttvoice.TextToVoiceClient.LOGGER
+/*import com.flooferland.ttvoice.TextToVoiceClient.LOGGER
 import com.flooferland.ttvoice.TextToVoiceClient.MOD_ID
 import com.flooferland.ttvoice.accessors.FiguraEventsAPIAccess
 import com.mojang.datafixers.util.Pair
@@ -78,12 +78,12 @@ class FiguraEventPlugin : FiguraEvent {
         }
     }
 }
-//?} else {
-/*class FiguraEventPlugin {
+*///?} else {
+class FiguraEventPlugin {
     companion object {
         fun sendSpeakingEvent(frame: ShortArray = shortArrayOf()) {
 
         }
     }
 }
-*///?}
+//?}

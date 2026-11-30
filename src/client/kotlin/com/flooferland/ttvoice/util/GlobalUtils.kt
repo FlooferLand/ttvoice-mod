@@ -12,7 +12,7 @@ fun rlVanilla(path: String) = rlCustom("minecraft", path)
 /** Creates an identifier using a custom namespace */
 fun rlCustom(namespace: String, path: String) =
     //? if >1.21.10 {
-    /*Identifier.tryBuild(namespace, path)!!
+    /*ResourceLocation.tryBuild(namespace, path)!!
     *///? } else {
     ResourceLocation.tryBuild(namespace, path)!!
     //? }
