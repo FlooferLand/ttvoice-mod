@@ -7,6 +7,10 @@ mod.version = "1.1.0"
 deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.19-SNAPSHOT"
 
+# Simple Voice Chat
+# https://modrinth.com/mod/simple-voice-chat/versions?g=1.20.1&l=fabric
+# https://maven.maxhenkel.de/#/releases/de/maxhenkel/voicechat/voicechat-api
+
 
 ["1.20.1"]
 mod.mc_compat = ">=1.20 <=1.20.1"
@@ -16,7 +20,7 @@ deps.parchment = "2023.09.03"
 deps.cloth_config = "11.1.136"
 deps.fabric_api = "0.92.6+1.20.1"
 deps.mod_menu = "7.2.2"
-deps.simple_voice_chat = "fabric-1.20.1-2.5.22"
+deps.simple_voice_chat = "1.20.1-2.5.22"
 deps.simple_voice_chat_api = "2.5.36"
 
 
@@ -27,7 +31,7 @@ mod.mc_releases = ["1.20.3", "1.20.4"]
 deps.parchment = "2024.04.14"
 deps.fabric_api = "0.97.3+1.20.4"
 deps.mod_menu = "9.2.0"
-deps.simple_voice_chat = "fabric-1.20.4-2.5.22"
+deps.simple_voice_chat = "1.20.4-2.5.22"
 deps.simple_voice_chat_api = "2.5.36"
 
 
@@ -38,7 +42,7 @@ mod.mc_releases = ["1.21", "1.21.1"]
 deps.parchment = "2024.11.17"
 deps.fabric_api = "0.116.17+1.21.1"
 deps.mod_menu = "11.0.3"
-deps.simple_voice_chat = "fabric-1.21.1-2.6.6"
+deps.simple_voice_chat = "1.21.1-2.6.6"
 deps.simple_voice_chat_api = "2.6.0"
 
 
@@ -49,7 +53,7 @@ mod.mc_releases = ["1.21.11"]
 deps.parchment = "2025.12.20"
 deps.fabric_api = "0.141.6+1.21.11"
 deps.mod_menu = "17.0.0-beta.2"
-deps.simple_voice_chat = "fabric-1.21.11-2.6.12"
+deps.simple_voice_chat = "1.21.11-2.6.12"
 deps.simple_voice_chat_api = "2.6.0"
 
 
@@ -59,5 +63,5 @@ mod.mc_releases = ["26.1"]
 
 deps.fabric_api = "0.145.1+26.1"
 deps.mod_menu = "18.0.2"
-deps.simple_voice_chat = "fabric-2.6.22+26.1.2"
+deps.simple_voice_chat = "2.6.22+26.1.2"
 deps.simple_voice_chat_api = "2.6.0"

@@ -25,7 +25,6 @@ plugins {
     id("com.google.devtools.ksp") version "2.3.5"
     id("dev.kikugie.loom-back-compat")
     id("me.modmuss50.mod-publish-plugin") version "1.1.0"
-    kotlin("kapt") version "2.3.10"
 }
 
 version = "${sc.properties["mod.version"]}+${sc.current.version}"
@@ -112,30 +111,28 @@ tasks.processResources {
 fun dep(name: String): String = sc.properties.getOrNull("deps.${name}").orEmpty()
 fun versionedDep(name: String): String = sc.properties.getOrNull("${sc.current.version}.deps.${name}").orEmpty()
 dependencies {
-    minecraft("com.mojang:minecraft:${sc.current.version}")
-
-    /*if (sc.current.parsed < "26.1") {
+    if (sc.current.parsed < "26.1") {
         @Suppress("UnstableApiUsage")
         mappings(loom.layered {
             officialMojangMappings()
-            parchment("org.parchmentmc.data:parchment-${sc.current.version}:${versionedDep("parchment")}@zip")
+            //parchment("org.parchmentmc.data:parchment-${sc.current.version}:${versionedDep("parchment")}@zip")
         })
     } else {
         loomx.applyMojangMappings()
-    }*/
-    loomx.applyMojangMappings()
+    }
 
-    implementation("org.jetbrains.kotlin:kotlin-reflect:${kotlinVersion}")
+    minecraft("com.mojang:minecraft:${sc.current.version}")
+    implementation("org.jetbrains.kotlin:kotlin-reflect:$1{kotlinVersion}")
 
     if (isFabric) {
         if (dep("fabric_language_kotlin").split("+")[1] != "kotlin.$kotlinVersion") {
             error("Fabric Language Kotlin and Kotlin version do not match up")
         }
-        implementation("net.fabricmc:fabric-loader:${dep("fabric_loader")}")
-        implementation("net.fabricmc.fabric-api:fabric-api:${versionedDep("fabric_api")}")
-        implementation("net.fabricmc:fabric-language-kotlin:${dep("fabric_language_kotlin")}")
+        modImplementation("net.fabricmc:fabric-loader:${dep("fabric_loader")}")
+        modImplementation("net.fabricmc.fabric-api:fabric-api:${versionedDep("fabric_api")}")
+        modImplementation("net.fabricmc:fabric-language-kotlin:${dep("fabric_language_kotlin")}")
     } else if (isNeoforge) {
-        implementation("net.neoforged:neoforge:${dep("neoforge")}")
+        modImplementation("net.neoforged:neoforge:${dep("neoforge")}")
     }
 
     // Config
@@ -144,8 +141,8 @@ dependencies {
     api("com.terraformersmc:modmenu:${versionedDep("mod_menu")}")
 
     // Simple voice chat
-    implementation("de.maxhenkel.voicechat:voicechat-api:${versionedDep("simple_voice_chat_api")}")
-    implementation("maven.modrinth:simple-voice-chat:${versionedDep("simple_voice_chat")}")
+    modImplementation("de.maxhenkel.voicechat:voicechat-api:${versionedDep("simple_voice_chat_api")}")
+    modImplementation("maven.modrinth:simple-voice-chat:$loader-${versionedDep("simple_voice_chat")}")
 
     // Figura integration
     if (hasFigura) {
@@ -158,7 +155,7 @@ dependencies {
     include("io.github.llamalad7:mixinextras-$loader:${dep("mixin_extras")}")
 
     // Outside dependencies
-    runtimeOnly("me.djtheredstoner:DevAuth-$loader:${dep("dev_auth")}")
+    modRuntimeOnly("me.djtheredstoner:DevAuth-$loader:${dep("dev_auth")}")
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
     implementation("net.java.dev.jna:jna-platform:${dep("jna")}")
 
@@ -193,10 +190,7 @@ kotlin {
 }
 
 tasks {
-    named<ProcessResources>("processClientResources") {
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    }
-    processResources {
+    withType<ProcessResources>().configureEach {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         dependsOn("generateNativesIndex")
         from(nativesIndexDir) { into("") }
@@ -212,6 +206,7 @@ tasks {
             "minecraft" to sc.properties["${sc.current.version}.mod.mc_compat"],
             "version" to version as String,
             "kotlin" to kotlinVersion,
+            "java" to requiredJava.majorVersion,
             "fabric_loader" to Regex("\\d+\\.\\d+").find(sc.properties["deps.fabric_loader"])!!.value,
             "fabric_language_kotlin" to fabricLanguageKotlin,
             "voicechat_mod" to voiceChatMod,
