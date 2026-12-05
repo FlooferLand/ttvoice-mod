@@ -138,7 +138,7 @@ dependencies {
     // Config
     implementation("com.moandjiezana.toml:toml4j:${dep("toml4j")}")
     include("com.moandjiezana.toml:toml4j:${dep("toml4j")}")
-    api("com.terraformersmc:modmenu:${versionedDep("mod_menu")}")
+    modApi("com.terraformersmc:modmenu:${versionedDep("mod_menu")}")
 
     // Simple voice chat
     modImplementation("de.maxhenkel.voicechat:voicechat-api:${versionedDep("simple_voice_chat_api")}")
