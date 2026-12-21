@@ -195,7 +195,7 @@ tasks {
         }
 
         val fabricLanguageKotlin = "${dep("fabric_language_kotlin")}+kotlin.$kotlinVersion"
-        val voiceChatMod = "${sc.current.version}-${versionedDep("simple_voice_chat")}"
+        val voiceChatMod = versionedDep("simple_voice_chat")
         val props = mapOf(
             "minecraft" to sc.properties["${sc.current.version}.mod.mc_compat"],
             "version" to version as String,
