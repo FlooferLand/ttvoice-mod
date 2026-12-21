@@ -34,7 +34,7 @@ public class SVCSpeakingVisualMixin {
 
 		var accessor = ((RenderEventsAccessor) (Object) this);
 		if (accessor.callShouldShowIcons() && !hideIcons && canSpeak) {
-			if (SpeechUtil.INSTANCE.isSpeaking()) {
+			if (SpeechUtil.INSTANCE.isSpeaking() && !SpeechUtil.INSTANCE.isTestingArmed()) {
 				accessor.callRenderIcon(guiGraphics, RenderEventsAccessor.getSpeakerIcon());
 			}
 		}

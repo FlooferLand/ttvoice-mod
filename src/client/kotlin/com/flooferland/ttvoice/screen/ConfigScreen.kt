@@ -8,7 +8,6 @@ import com.flooferland.ttvoice.data.TextToVoiceConfig.*
 import com.flooferland.ttvoice.registry.ModConfig
 import com.flooferland.ttvoice.speech.SpeechThread
 import com.flooferland.ttvoice.speech.SpeechUtil
-import com.flooferland.ttvoice.util.ColorUtils
 import com.flooferland.ttvoice.util.SatisfyingNoises
 import com.flooferland.ttvoice.util.Utils
 import com.flooferland.ttvoice.util.math.MutVector2Int
@@ -26,13 +25,11 @@ import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 
 private val title = Component.translatable("config.${MOD_ID}.title")
-private val WHITE_COLOR: Int = ColorUtils.getColor(255, 255, 255)
 
 typealias TabId = String
 
 class ConfigScreen(val parent: Screen) : Screen(title) {
     val widgets = mutableMapOf<TabId, MutableList<AbstractWidget>>()
-    val donationWidgets = mutableListOf<AbstractButton>()
     var categoryContext: TabId = ""
     var selectedCategory: TabId = ""
     lateinit var saveButton: Button
@@ -45,7 +42,6 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
         get() = field
         set(value) {
             field = value
-            donationWidgets.forEach { it.visible = (value == null) }
             if (value != null) {
                 noticeLabel.message = Component.literal(value.message.orEmpty())
                     .setStyle(Style.EMPTY.applyFormats(ChatFormatting.RED, ChatFormatting.BOLD))
@@ -61,7 +57,6 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
         get() = field
         set(value) {
             field = value
-            donationWidgets.forEach { it.visible = (value == null) }
             if (error == null) {
                 if (value != null) {
                     noticeLabel.message = Component.literal(value.message ?: value.toString())
@@ -74,9 +69,9 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
         }
     var dirty: Boolean = false
         get() = field
-        set(value) {
-            field = value
-            if (value /* Dirty */ && error == null) {
+        set(dirty) {
+            field = dirty
+            if (dirty && error == null) {
                 saveButton.active = true
             } else if (error == null) {
                 saveButton.active = false
@@ -134,37 +129,13 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                 val pos = Vector2Int(width - size.x - pad.x, height - size.y - pad.y)
 
                 // Tiny buttons
-                val kofiButton = Button.builder(Component.literal("Ko-Fi"))
+                val kofiButton = Button.builder(Component.literal("♡ Support me"))
                     { Utils.openLink(this@ConfigScreen, "https://ko-fi.com/FlooferLand") }
-                    .pos(pos.x, pos.y)
-                    .size(size.x / 2, size.y)
-                    .build()
-                addRenderableWidget(kofiButton)
-                donationWidgets.add(kofiButton)
-                kofiButton.visible = false
-
-                val patreonButton = Button.builder(Component.literal("Patreon"))
-                    { Utils.openLink(this@ConfigScreen, "https://patreon.com/FlooferLand") }
-                    .pos(pos.x + (size.x / 2), pos.y)
-                    .size(size.x / 2, size.y)
-                    .build()
-                addRenderableWidget(patreonButton)
-                donationWidgets.add(patreonButton)
-                patreonButton.visible = false
-
-                // Main donate button
-                val donateButton = Button.builder(Component.literal("♡ Support me"))
-                    { b ->
-                        b.visible = false
-                        kofiButton.visible = true
-                        patreonButton.visible = true
-                    }
                     .pos(pos.x, pos.y)
                     .size(size.x, size.y)
                     .build()
-                donateButton.setAlpha(0.7f)
-                addRenderableWidget(donateButton)
-                donationWidgets.add(donateButton)
+                kofiButton.setAlpha(0.8f)
+                addRenderableWidget(kofiButton)
             }
 
             // Error / warning
@@ -187,7 +158,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
         }
     }
 
-    //? if >=1.20.4 <26 {
+    //? if >=1.20.4 <1.21.11 {
     /*override fun render(guiGraphics: GuiGraphicsCompat, i: Int, j: Int, f: Float) {
         renderBackground(guiGraphics, i, j, f)
         super.render(guiGraphics, i, j, f)
@@ -223,7 +194,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
 
             // Loop and populate all the props
             val offset = MutVector2Int(10, titleLabel.width)
-            for ((i, field) in categoryValue::class.memberProperties.withIndex()) {
+            for (field in categoryValue::class.memberProperties) {
                 val fieldName = field.name
                 val fieldInitialValue = (field as KProperty1<Any, *>).get(categoryValue)
 
@@ -258,10 +229,10 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                         AudioConfig::ttsBackend.name -> {
                             size = Vector2Int(300, 18)
                             val b = Utils.createCycleButton({ Component.literal(it::name.get()) }, fieldInitialValue as TextToVoiceConfig.TTSBackend)
-                                .withTooltip { t -> Tooltip.create(Component.literal("The backend TTS system")) }
+                                .withTooltip { _ -> Tooltip.create(Component.literal("The backend TTS system")) }
                                 .withValues(TextToVoiceConfig.TTSBackend::entries.get())
                                 .create(position.x, position.y, size.x, size.y, labelText)
-                                { b, v ->
+                                { _, v ->
                                     /*if (v == TextToVoiceConfig.TTSBackend.Lua) {
                                         warning = Error("Lua backend requires custom configuration. See the mod page")
                                     } else {
@@ -296,10 +267,10 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                                 break;
                             }
                             val b = Utils.createCycleButton({ Component.literal(it.name) }, initialVoice)
-                                .withTooltip { t -> Tooltip.create(Component.literal("The TTS voice preset.\n\nShift-click to scroll back.")) }
+                                .withTooltip { _ -> Tooltip.create(Component.literal("The TTS voice preset.\n\nShift-click to scroll back.")) }
                                 .withValues(voices)
                                 .create(position.x, position.y, size.x, size.y, labelText)
-                                { b, v ->
+                                { _, v ->
                                     currentConfig.voice.espeak.name = v.identifier
                                     updateMarkDirty()
                                     SpeechUtil.updateVoice(currentConfig.voice.espeak.name)
