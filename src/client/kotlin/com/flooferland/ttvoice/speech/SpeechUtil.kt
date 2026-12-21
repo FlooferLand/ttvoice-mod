@@ -8,6 +8,8 @@ import com.flooferland.ttvoice.screen.SelectDeviceScreen
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import com.flooferland.ttvoice.util.Extensions.getScreenCompat
+import com.flooferland.ttvoice.util.Extensions.sendInfo
 
 public object SpeechUtil {
     private var thread: SpeechThread? = null
@@ -35,10 +37,9 @@ public object SpeechUtil {
         thread?.send(SpeechThread.SpeakCommand(text, monophonic))
         thread?.onError { err ->
             val player = Minecraft.getInstance().player
-            player?.displayClientMessage(
+            player?.sendInfo(
                 Component.literal("Text-To-Voice Error ${err.type}:\n    ${err.context}")
-                    .withStyle(ChatFormatting.RED),
-                false
+                    .withStyle(ChatFormatting.RED)
             )
         }
     }
@@ -65,7 +66,7 @@ public object SpeechUtil {
     }
 
     fun isTestingArmed(): Boolean {
-        val screen = Minecraft.getInstance().screen
+        val screen = Minecraft.getInstance().getScreenCompat()
         return screen is SelectDeviceScreen || screen is ConfigScreen
     }
 

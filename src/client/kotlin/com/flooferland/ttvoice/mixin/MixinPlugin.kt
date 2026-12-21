@@ -1,7 +1,5 @@
 package com.flooferland.ttvoice.mixin
 
-// TODO: Add mixins back in
-/*
 import net.fabricmc.loader.api.FabricLoader
 import org.objectweb.asm.tree.ClassNode
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin
@@ -23,13 +21,13 @@ class MixinPlugin : IMixinConfigPlugin {
             //?}
         }
 
-        mixins.add("RenderEventsAccessor")
-        mixins.add("SVCSpeakingVisualMixin")
+        mixins += "RenderEventsAccessor"
+        mixins += "SVCSpeakingVisualMixin"
         if (figuraBuild) {
-            mixins.add("FiguraAPIManagerMixin")
-            mixins.add("FiguraDocsManagerMixin")
-            mixins.add("FiguraEventsAPIMixin")
-            mixins.add("FiguraGlobalDocsMixin")
+            mixins += "FiguraAPIManagerMixin"
+            mixins += "FiguraDocsManagerMixin"
+            mixins += "FiguraEventsAPIMixin"
+            mixins += "FiguraGlobalDocsMixin"
         }
 
         return mixins
@@ -58,4 +56,3 @@ class MixinPlugin : IMixinConfigPlugin {
     override fun preApply(p0: String?, p1: ClassNode?, p2: String?, p3: IMixinInfo?) {}
     override fun postApply(p0: String?, p1: ClassNode?, p2: String?, p3: IMixinInfo?) {}
 }
-*/

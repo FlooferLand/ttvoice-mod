@@ -8,7 +8,6 @@ import com.flooferland.ttvoice.VcPlugin
 import com.flooferland.ttvoice.data.ModState
 import com.flooferland.ttvoice.figura.FiguraEventPlugin
 import com.flooferland.ttvoice.speech.ISpeaker.Status
-import com.flooferland.ttvoice.util.Extensions.compatHoverTooltip
 import com.flooferland.ttvoice.util.Extensions.resampleRate
 import com.flooferland.ttvoice.util.SatisfyingNoises
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
+import com.flooferland.ttvoice.util.Extensions.sendInfo
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.*
@@ -226,11 +226,9 @@ class EspeakSpeaker : ISpeaker {
         }
 
         fun sendError(context: ISpeaker.WorldContext?, text: String, details: String) {
-            context?.player?.displayClientMessage(
+            context?.player?.sendInfo(
                 Component.literal("$MOD_ID error: $text")
-                    .withStyle(ChatFormatting.RED, ChatFormatting.BOLD, ChatFormatting.UNDERLINE)
-                    .compatHoverTooltip(Component.literal(details)),
-                false
+                    .withStyle(ChatFormatting.RED, ChatFormatting.BOLD, ChatFormatting.UNDERLINE),
             )
             LOGGER.error("$text ($details)")
             SatisfyingNoises.playDeny()

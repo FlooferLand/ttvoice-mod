@@ -7,7 +7,7 @@ import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
-import org.lwjgl.glfw.GLFW
+import com.flooferland.ttvoice.compat.Keys
 
 public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int, y: Int, width: Int, height: Int, text: Component, val actionOnPress: () -> Unit)
     : EditBox(font, x, y, width, height, text)
@@ -50,7 +50,11 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
         return Component.literal(str)
     }
 
-    //? if >=1.21.9 {
+    //? if >=26.3 {
+    /*override fun keyPressed(input: net.minecraft.client.input.KeyEvent): Boolean {
+        return isKeyPressed(input.key, input.keycode, input.modifiers)
+    }
+    *///?} elif >=1.21.9 {
     /*override fun keyPressed(input: net.minecraft.client.input.KeyEvent): Boolean {
         return isKeyPressed(input.key, input.scancode, input.modifiers)
     }
@@ -68,7 +72,7 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
         // Manual handling
         var handled = false
         when (keyCode) {
-            GLFW.GLFW_KEY_UP -> {
+            Keys.KEY_UP -> {
                 if (value == "") {// Unclear
 
                 } else if (screen.historyPointer > 0) {
@@ -88,7 +92,7 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
                 SatisfyingNoises.playClick(1f)
             }
 
-            GLFW.GLFW_KEY_DOWN -> {
+            Keys.KEY_DOWN -> {
                 var clear = false
                 if (screen.historyPointer < SpeechScreen.history.lastIndex) {
                     screen.historyPointer += 1
@@ -112,7 +116,7 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
                 handled = true
                 SatisfyingNoises.playClick(-1f)
             }
-            GLFW.GLFW_KEY_ENTER -> {
+            Keys.KEY_ENTER -> {
                 actionOnPress.invoke()
                 handled = true
             }

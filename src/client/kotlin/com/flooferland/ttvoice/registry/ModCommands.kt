@@ -9,15 +9,19 @@ import com.mojang.brigadier.arguments.IntegerArgumentType.integer
 import com.mojang.brigadier.arguments.StringArgumentType.getString
 import com.mojang.brigadier.arguments.StringArgumentType.greedyString
 import com.mojang.brigadier.context.CommandContext
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
-import net.minecraft.*
 import net.minecraft.commands.*
 import net.minecraft.network.chat.*
 import com.flooferland.espeak.Espeak
 import javax.sound.sampled.AudioSystem
+
+//? if < 26 {
+typealias Cmd = net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+//? } else {
+/*typealias Cmd = net.fabricmc.fabric.api.client.command.v2.ClientCommands
+*///? }
+
 
 @Suppress("unused")
 object ModCommands {
@@ -110,7 +114,7 @@ object ModCommands {
                         Style.EMPTY
                             .withBold(isVoicemeeterOutMixer)
                             //? if <1.21 {
-                            .withColor(if (isVoicemeeterOutMixer) ChatFormatting.GREEN else ChatFormatting.WHITE)
+                            .withColor(if (isVoicemeeterOutMixer) net.minecraft.ChatFormatting.GREEN else net.minecraft.ChatFormatting.WHITE)
                             .withHoverEvent(HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("${mixer.description} (Device ID $i)")))
                             .withClickEvent(ClickEvent(ClickEvent.Action.RUN_COMMAND, Commands.MixerSetExact.withParams(i)))
                             //?}
@@ -131,7 +135,7 @@ object ModCommands {
                     .setStyle(
                         Style.EMPTY
                             //? if <1.21 {
-                            .withColor(ChatFormatting.WHITE)
+                            .withColor(net.minecraft.ChatFormatting.WHITE)
                             .withHoverEvent(HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("${voice.name} (id=${voice.identifier})")))
                             .withClickEvent(ClickEvent(ClickEvent.Action.RUN_COMMAND, Commands.VoiceSetExact.withParams(i)))
                             //?}
@@ -145,27 +149,27 @@ object ModCommands {
 
     fun registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register() { dispatcher, registryAccess ->
-            val speakCommandLiteral = ClientCommandManager.literal(Commands.Speak.command)
+            val speakCommandLiteral = Cmd.literal(Commands.Speak.command)
                 .executes { context ->
                     context.source.sendError(Component.literal("Provide the text to speak with!"));
                     return@executes 0
                 }
                 .then(
-                    argument("text", greedyString())
+                    Cmd.argument("text", greedyString())
                         .executes(ModCommands::speakCommand)
                 )
-            val stopSpeakingCommandLiteral = ClientCommandManager.literal(Commands.StopSpeaking.command)
+            val stopSpeakingCommandLiteral = Cmd.literal(Commands.StopSpeaking.command)
                 .executes(ModCommands::stopSpeaking)
 
             val ttvoice = dispatcher.register(
-                ClientCommandManager.literal(MOD_ID)
+                Cmd.literal(MOD_ID)
                     .then(speakCommandLiteral)
                     .then(stopSpeakingCommandLiteral)
                     .then(
-                        ClientCommandManager.literal(Commands.MixerSet.command)
+                        Cmd.literal(Commands.MixerSet.command)
                             .then(
-                                ClientCommandManager.literal(Commands.MixerSetExact.subcommand).then(
-                                    argument("mixer", integer())
+                                Cmd.literal(Commands.MixerSetExact.subcommand).then(
+                                    Cmd.argument("mixer", integer())
                                         .executes(ModCommands::setMixer)
                                         .suggests({ context, builder ->
                                             val mixers = AudioSystem.getMixerInfo().mapIndexed { i, mixer -> "($i) ${mixer.name}" }
@@ -174,15 +178,15 @@ object ModCommands {
                                 )
                             )
                             .then(
-                                ClientCommandManager.literal(Commands.MixerSet.subcommand)
+                                Cmd.literal(Commands.MixerSet.subcommand)
                                     .executes(ModCommands::setMixerFromList)
                             )
                     )
                     .then(
-                        ClientCommandManager.literal(Commands.VoiceSet.command)
+                        Cmd.literal(Commands.VoiceSet.command)
                             .then(
-                                ClientCommandManager.literal(Commands.VoiceSetExact.subcommand).then(
-                                    argument("voice", greedyString())
+                                Cmd.literal(Commands.VoiceSetExact.subcommand).then(
+                                    Cmd.argument("voice", greedyString())
                                         .executes(ModCommands::setVoice)
                                         .suggests({ context, builder ->
                                             val mixers = SpeechUtil.getVoices().mapIndexed { i, voice -> "${voice.name} ($i)" }
@@ -191,7 +195,7 @@ object ModCommands {
                                 )
                             )
                             .then(
-                                ClientCommandManager.literal(Commands.VoiceSet.subcommand)
+                                Cmd.literal(Commands.VoiceSet.subcommand)
                                     .executes(ModCommands::setVoiceFromList)
                             )
                     )

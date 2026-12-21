@@ -90,6 +90,8 @@ loom {
 val nativesIndexDir = file("${layout.buildDirectory.get()}/generated/resources")
 val nativesIndexFile = nativesIndexDir.resolve("_natives_index.txt")
 tasks.register("generateNativesIndex") {
+    description = "Generates a file list because the JVM can't list files"
+
     val resourceDir = file("../../src/client/resources/native")
     inputs.dir(resourceDir)
     outputs.file(nativesIndexFile)
@@ -111,18 +113,10 @@ tasks.processResources {
 fun dep(name: String): String = sc.properties.getOrNull("deps.${name}").orEmpty()
 fun versionedDep(name: String): String = sc.properties.getOrNull("${sc.current.version}.deps.${name}").orEmpty()
 dependencies {
-    if (sc.current.parsed < "26.1") {
-        @Suppress("UnstableApiUsage")
-        mappings(loom.layered {
-            officialMojangMappings()
-            //parchment("org.parchmentmc.data:parchment-${sc.current.version}:${versionedDep("parchment")}@zip")
-        })
-    } else {
-        loomx.applyMojangMappings()
-    }
+    loomx.applyMojangMappings()
 
     minecraft("com.mojang:minecraft:${sc.current.version}")
-    implementation("org.jetbrains.kotlin:kotlin-reflect:$1{kotlinVersion}")
+    implementation("org.jetbrains.kotlin:kotlin-reflect:${kotlinVersion}")
 
     if (isFabric) {
         if (dep("fabric_language_kotlin").split("+")[1] != "kotlin.$kotlinVersion") {

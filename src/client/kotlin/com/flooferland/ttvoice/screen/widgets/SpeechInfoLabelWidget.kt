@@ -8,13 +8,14 @@ import com.flooferland.ttvoice.util.SatisfyingNoises
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.util.Mth
+import com.flooferland.ttvoice.compat.GuiGraphicsCompat
+import com.flooferland.ttvoice.util.Extensions.setCanvas
 import javax.sound.sampled.AudioSystem
 
 class SpeechInfoLabelWidget(val screen: SpeechScreen, val font: Font) : AbstractButton(0, 0, 300, 15, Component.literal("")) {
@@ -28,13 +29,19 @@ class SpeechInfoLabelWidget(val screen: SpeechScreen, val font: Font) : Abstract
         if (ModState.config.general.routeThroughDevice) {
             val devices = AudioSystem.getMixerInfo()
             if (ModState.config.audio.device < devices.size) {
-                Minecraft.getInstance().setScreen(SelectDeviceScreen(screen))
+                Minecraft.getInstance().setCanvas(SelectDeviceScreen(screen))
             }
         }
     }
 
-    fun render(context: GuiGraphics?) {
-        context!!.drawString(this.font, message, this.getX(), this.getY(), 16777215 or (Mth.ceil(this.alpha * 255.0f) shl 24))
+    fun render(context: GuiGraphicsCompat?) {
+        val color = 16777215 or (Mth.ceil(alpha * 255.0f) shl 24)
+
+        //? if >=26 {
+        /*context?.text(font, message, x, y, color)
+        *///? else {
+        context?.drawString(font, message, x, y, color)
+        //? }
     }
 
     override fun updateWidgetNarration(builder: NarrationElementOutput) {}
@@ -45,10 +52,12 @@ class SpeechInfoLabelWidget(val screen: SpeechScreen, val font: Font) : Abstract
     override fun onPress() = onPressed()
     //?}
 
-    //? if >1.21.10 {
-    /*override fun renderContents(context: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) = render(context)
-    *///? } else {
-    override fun renderWidget(context: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) = render(context)
+    //? if >=26 {
+    /*override fun extractContents(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, a: Float) = render(context)
+    *///?} elif >1.21.10 {
+    /*override fun renderContents(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) = render(context)
+    *///?} else {
+    override fun renderWidget(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, delta: Float) = render(context)
     //? }
 
     fun update() {
@@ -61,7 +70,7 @@ class SpeechInfoLabelWidget(val screen: SpeechScreen, val font: Font) : Abstract
         }
         if (ModState.config.general.routeThroughVoiceChat) {
             val connected = (if (VcPlugin.connected) "connected" else "disconnected")
-            if (!text.string.isEmpty()) text.append("\n")
+            if (text.string.isNotEmpty()) text.append("\n")
             text.append(Component.translatable("status.ttvoice.vc.$connected", VcPlugin.modName))
         }
 

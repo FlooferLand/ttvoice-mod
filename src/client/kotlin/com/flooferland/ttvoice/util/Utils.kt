@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import com.flooferland.espeak.Espeak
 import com.flooferland.ttvoice.speech.SpeechUtil
+import java.net.URI
 import kotlin.math.roundToInt
 
 object Utils {
@@ -23,7 +24,9 @@ object Utils {
         (a + (b - a) * t).roundToInt().toShort()
 
     fun openLink(parent: Screen, link: String) {
-        //? if >1.20.1 {
+        //? if >=26.3 {
+        /*ConfirmLinkScreen.confirmLinkNow(parent, URI(link))
+        *///?} elif >1.20.1 {
         /*ConfirmLinkScreen.confirmLinkNow(parent, link)
         *///?} else {
         ConfirmLinkScreen.confirmLinkNow(link, parent, true)

@@ -8,12 +8,13 @@ import net.minecraft.client.*
 import net.minecraft.client.gui.components.*
 import net.minecraft.client.gui.screens.*
 import net.minecraft.network.chat.*
+import com.flooferland.ttvoice.util.Extensions.setCanvas
 import com.flooferland.ttvoice.util.Utils
 import javax.sound.sampled.AudioSystem
 
 // TODO: Fix bug where resizing the window makes the several button layout no longer show the selected device
 
-class SelectDeviceScreen(val parent: Screen) : Screen(Component.literal("Audio device select screen")) {
+class SelectDeviceScreen(val parent: Screen?) : Screen(Component.literal("Audio device select screen")) {
     val buttons = mutableListOf<Button>()
     lateinit var singleButton: CycleButton<Int>
 
@@ -35,7 +36,7 @@ class SelectDeviceScreen(val parent: Screen) : Screen(Component.literal("Audio d
         val backButtonSize = Vector2Int(50, 20)
         val bottomHeight = (height - (20 + (backButtonSize.y / 2)))
         val backButton = Button.builder(Component.literal("Back"))
-            { Minecraft.getInstance().setScreen(parent) }
+            { Minecraft.getInstance().setCanvas(parent) }
             .pos(10, bottomHeight)
             .size(backButtonSize.x, backButtonSize.y)
             .build()

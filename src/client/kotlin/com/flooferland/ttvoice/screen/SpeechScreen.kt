@@ -8,11 +8,12 @@ import com.flooferland.ttvoice.util.SatisfyingNoises
 import com.flooferland.ttvoice.util.math.Vector2Int
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.components.*
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
+import com.flooferland.ttvoice.compat.GuiGraphicsCompat
+import com.flooferland.ttvoice.util.Extensions.setCanvas
 import org.joml.Vector2i
 import kotlin.math.max
 
@@ -185,7 +186,11 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
         }
     }
 
-    override fun render(context: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
+    //? if >=26 {
+    /*override fun extractRenderState(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, delta: Float) {
+    *///?} else {
+    override fun render(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, delta: Float) {
+    //?}
         context.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680)
         if (historyTextWidget.visible) {
             val pad = 16
@@ -209,7 +214,11 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
             )//?}
         }
         //historyWidget.render(context, mouseX, mouseY, delta);
+        //? if >=26 {
+        /*super.extractRenderState(context, mouseX, mouseY, delta)
+        *///?} else {
         super.render(context, mouseX, mouseY, delta)
+        //?}
     }
 
     fun speakActionTriggered() {
@@ -267,7 +276,7 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
             }
             if (commandSucceeded) {
                 SatisfyingNoises.playSuccess()
-                if (resetScreen) Minecraft.getInstance().setScreen(SpeechScreen());
+                if (resetScreen) Minecraft.getInstance().setCanvas(SpeechScreen());
             }
             return
         }
@@ -287,7 +296,7 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
         if (debugDelay) {
             debugTestStart = System.currentTimeMillis()
         } else {
-            Minecraft.getInstance().setScreen(null);
+            Minecraft.getInstance().setCanvas(null);
         }
         SatisfyingNoises.playConfirm()
     }
@@ -333,10 +342,12 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
                 }
             }
 
-            //? if >1.21.7 {
-            /*override fun renderContent(context: GuiGraphics, mouseX: Int, mouseY: Int, hovered: Boolean, deltaTicks: Float) {}
+            //? if >26 {
+            /*override fun extractContent(graphics: GuiGraphicsCompat, mouseX: Int, mouseY: Int, hovered: Boolean, a: Float) {}
+            *///?} elif >1.21.7 {
+            /*override fun renderContent(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, hovered: Boolean, deltaTicks: Float) {}
             *///?} else {
-            override fun render(context: GuiGraphics, index: Int, y: Int, x: Int, entryWidth: Int, entryHeight: Int, mouseX: Int, mouseY: Int, hovered: Boolean, delta: Float) {}
+            override fun render(context: GuiGraphicsCompat, index: Int, y: Int, x: Int, entryWidth: Int, entryHeight: Int, mouseX: Int, mouseY: Int, hovered: Boolean, delta: Float) {}
             //?}
         }
     }

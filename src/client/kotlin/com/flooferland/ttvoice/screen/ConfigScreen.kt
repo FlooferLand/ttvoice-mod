@@ -1,7 +1,6 @@
 package com.flooferland.ttvoice.screen
 
 import com.flooferland.espeak.Espeak
-import com.flooferland.ttvoice.TextToVoiceClient.LOGGER
 import com.flooferland.ttvoice.TextToVoiceClient.MOD_ID
 import com.flooferland.ttvoice.data.ModState
 import com.flooferland.ttvoice.data.TextToVoiceConfig
@@ -10,18 +9,17 @@ import com.flooferland.ttvoice.registry.ModConfig
 import com.flooferland.ttvoice.speech.SpeechThread
 import com.flooferland.ttvoice.speech.SpeechUtil
 import com.flooferland.ttvoice.util.ColorUtils
-import com.flooferland.ttvoice.util.Extensions.compatHoverTooltip
 import com.flooferland.ttvoice.util.SatisfyingNoises
 import com.flooferland.ttvoice.util.Utils
 import com.flooferland.ttvoice.util.math.MutVector2Int
 import com.flooferland.ttvoice.util.math.Vector2Int
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.components.*
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.Component
+import com.flooferland.ttvoice.util.Extensions.setCanvas
 import kotlin.reflect.KMutableProperty1
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
@@ -98,7 +96,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
             // Back button
             run {
                 val backButton = Button.builder(Component.literal("Back"))
-                { Minecraft.getInstance().setScreen(parent) }
+                { Minecraft.getInstance().setCanvas(parent) }
                     .pos(pad.x, height - size.y - pad.y)
                     .size(size.x, size.y)
                     .build()
@@ -225,7 +223,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                             selectDeviceButton = Button.Builder(experimentalLabelText)
                                 {
                                     saveSettings()
-                                    Minecraft.getInstance().setScreen(SelectDeviceScreen(this))
+                                    Minecraft.getInstance().setCanvas(SelectDeviceScreen(this))
                                 }
                                 .tooltip(Tooltip.create(Component.literal("Any TTS audio can be additionally routed through another device, for example your 2nd pair of speakers (or Voicemeeter)\n\nNOTE: This is experimental!\nYou may get an error when selecting a device.").withStyle(ChatFormatting.YELLOW)))
                                 .pos(position.x, position.y)
@@ -412,29 +410,5 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
         ModConfig.save()
         SatisfyingNoises.playSuccess()
         saveButton.active = false
-    }
-
-    override fun render(context: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
-        fun drawHeaderGradient() =
-            context.fillGradient(
-                0, 0, width, 30,
-                ColorUtils.getColor(0, 0, 0, 255),
-                ColorUtils.getColor(0, 0, 0, 0)
-            )
-
-        //? if >1.21 {
-        /*drawHeaderGradient()
-        super.render(context, mouseX, mouseY, delta)
-        *///?} else if >=1.20.4 {
-        /*super.renderBackground(context, mouseX, mouseY, delta)
-        drawHeaderGradient()
-        super.render(context, mouseX, mouseY, delta)
-        *///?} else {
-        super.renderBackground(context)
-        drawHeaderGradient()
-        super.render(context, mouseX, mouseY, delta)
-        //?}
-
-        context.drawString(font, com.flooferland.ttvoice.screen.title, 10, 10, WHITE_COLOR)
     }
 }

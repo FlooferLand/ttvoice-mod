@@ -1,4 +1,6 @@
 # Stonecutter
+versions/**/
+versions/*/
 versions/*/logs/
 versions/*/mods/
 versions/*/src/
