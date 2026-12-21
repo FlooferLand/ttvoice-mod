@@ -197,10 +197,7 @@ interface EspeakLibNative : Library {
     companion object {
         var instance: EspeakLibNative? = null
 
-        val targetNativesDir: Path = if (Minecraft.getInstance() != null)
-            TextToVoiceClient.dataDir.resolve("native")
-        else
-            Path.of("src/client/resources/native")
+        val targetNativesDir: Path = TextToVoiceClient.dataDir.resolve("native")
 
         val dataDir: Path = targetNativesDir.resolve("espeak-ng-data")
 

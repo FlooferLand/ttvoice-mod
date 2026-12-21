@@ -80,9 +80,20 @@ loom {
             sourceSet(sourceSets["client"])
         }
     }
-    runConfigs.all {
-        ideConfigGenerated(true) // Run configurations are not created for subprojects by default
-        runDir = "../../run" // Shared run folder between versions
+    runs {
+        configureEach {
+            runDirectory.set(File("../../run")) // Shared run folder between versions
+
+            val username = System.getProperty("username", "")
+            if (username.isNotEmpty()) {
+                programArguments.addAll(listOf("--username", username))
+                jvmArguments.add("-Ddevauth.enabled=false")
+                environmentVars.put("DEVAUTH_ENABLED", "false")
+            } else {
+                jvmArguments.add("-Ddevauth.enabled=true")
+                environmentVars.put("DEVAUTH_ENABLED", "true")
+            }
+        }
     }
 }
 

@@ -8,10 +8,9 @@ import net.fabricmc.api.Environment
 
 @Environment(EnvType.CLIENT)
 class ModMenuEntry : ModMenuApi {
-    // TODO: Add mod menu back in
-    /*override fun getModConfigScreenFactory(): ConfigScreenFactory<*> {
+    override fun getModConfigScreenFactory(): ConfigScreenFactory<*> {
         return ConfigScreenFactory { parent ->
             return@ConfigScreenFactory ConfigScreen(parent)
         }
-    }*/
+    }
 }

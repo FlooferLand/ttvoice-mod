@@ -12,9 +12,9 @@ import com.flooferland.ttvoice.compat.Keys
 public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int, y: Int, width: Int, height: Int, text: Component, val actionOnPress: () -> Unit)
     : EditBox(font, x, y, width, height, text)
 {
-    val errStyle = Style.EMPTY.applyFormat(ChatFormatting.DARK_RED)!!
-    val cmdStyle = Style.EMPTY.applyFormat(ChatFormatting.BLUE)!!
-    val cmdArgStyle = Style.EMPTY.applyFormats(ChatFormatting.DARK_GRAY, ChatFormatting.UNDERLINE)!!
+    val errStyle: Style = Style.EMPTY.applyFormat(ChatFormatting.DARK_RED)
+    val cmdStyle: Style = Style.EMPTY.applyFormat(ChatFormatting.BLUE)
+    val cmdArgStyle: Style = Style.EMPTY.applyFormats(ChatFormatting.DARK_GRAY, ChatFormatting.UNDERLINE)
 
     init {
         setMaxLength(256)
@@ -64,14 +64,12 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
     }
     //?}
 
-    fun isKeyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (!isActive()) {
-            return false;
-        }
+    fun isKeyPressed(key: Int, keycode: Int, modifiers: Int): Boolean {
+        if (!active || !isFocused) return false
 
         // Manual handling
         var handled = false
-        when (keyCode) {
+        when (key) {
             Keys.KEY_UP -> {
                 if (value == "") {// Unclear
 
@@ -124,9 +122,9 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
 
         if (!handled) {
             //? if >=1.21.9 {
-            /*handled = super.keyPressed(net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers))
+            /*handled = super.keyPressed(net.minecraft.client.input.KeyEvent(key, keycode, modifiers))
             *///?} else {
-            handled = super.keyPressed(keyCode, scanCode, modifiers)
+            handled = super.keyPressed(key, keycode, modifiers)
             //?}
         }
         return handled

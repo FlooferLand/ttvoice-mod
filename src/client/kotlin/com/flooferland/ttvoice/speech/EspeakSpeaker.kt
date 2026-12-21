@@ -34,7 +34,7 @@ class EspeakSpeaker : ISpeaker {
         if (result.isSuccess) {
             LOGGER.info("Initialized eSpeak-NG v${Espeak.getVersion()}")
             this.context = context
-            sampleRate = result.getOrNull()!!
+            sampleRate = result.getOrNull() ?: sampleRate
             defaultVoice = Espeak.getVoice()?.name
             SpeechUtil.updateVoice()
             return Result.success(this)
@@ -82,7 +82,7 @@ class EspeakSpeaker : ISpeaker {
         activeJobs.add(speech)
         speaking.set(true)
 
-        return Status.Success()
+        return Status.Success
     }
 
     override fun shutUp() {

@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.components.*
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.Component
+import com.flooferland.ttvoice.compat.GuiGraphicsCompat
 import com.flooferland.ttvoice.util.Extensions.setCanvas
 import kotlin.reflect.KMutableProperty1
 import kotlin.reflect.KProperty1
@@ -35,6 +36,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
     var categoryContext: TabId = ""
     var selectedCategory: TabId = ""
     lateinit var saveButton: Button
+    lateinit var titleLabel: StringWidget
     lateinit var noticeLabel: StringWidget
     lateinit var currentConfig: TextToVoiceConfig
     lateinit var selectDeviceButton: Button
@@ -93,6 +95,12 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
             val pad = Vector2Int(10, 5)
             val size = Vector2Int(60, 20)
 
+            run {
+                val logoWidth = font.width(title)
+                titleLabel = StringWidget(pad.x, pad.y + (font.lineHeight / 2), logoWidth, font.lineHeight, title, font)
+                addRenderableWidget(titleLabel)
+            }
+
             // Back button
             run {
                 val backButton = Button.builder(Component.literal("Back"))
@@ -105,7 +113,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
 
             // Save button
             saveButton = Button.builder(Component.literal("Save"))
-            { saveSettings() }
+                { saveSettings() }
                 .pos(pad.x + (size.x + pad.x), height - size.y - pad.y)
                 .size(size.x, size.y)
                 .build()
@@ -114,7 +122,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
 
             // Audio test button
             testButton = Button.builder(Component.literal("Test"))
-            { SpeechUtil.playTest() }
+                { SpeechUtil.playTest() }
                 .pos(pad.x + ((size.x + pad.x) * 2), height - size.y - pad.y)
                 .size(size.x, size.y)
                 .build()
@@ -179,6 +187,18 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
         }
     }
 
+    //? if >=1.20.4 <26 {
+    /*override fun render(guiGraphics: GuiGraphicsCompat, i: Int, j: Int, f: Float) {
+        renderBackground(guiGraphics, i, j, f)
+        super.render(guiGraphics, i, j, f)
+    }
+    *///?} elif <1.20.4 {
+    override fun render(guiGraphics: GuiGraphicsCompat, i: Int, j: Int, f: Float) {
+        renderBackground(guiGraphics)
+        super.render(guiGraphics, i, j, f)
+    }
+    //?}
+
     fun autoSettings() {
         for (array in widgets.values) {
             for (widget in array) {
@@ -202,7 +222,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
             }
 
             // Loop and populate all the props
-            val offset = MutVector2Int(10, 40 /* Space for the title */)
+            val offset = MutVector2Int(10, titleLabel.width)
             for ((i, field) in categoryValue::class.memberProperties.withIndex()) {
                 val fieldName = field.name
                 val fieldInitialValue = (field as KProperty1<Any, *>).get(categoryValue)
@@ -272,7 +292,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                                 initialVoice = voices.firstOrNull()
                             }
                             if (initialVoice == null) {
-                                error = Error("Native call failed. Make sure you're using the right Java version (initialVoice == null)")
+                                error = Error("Failed to get voices. Make sure you're using the right Java version (initialVoice == null, ${voices.size} voices total)")
                                 break;
                             }
                             val b = Utils.createCycleButton({ Component.literal(it.name) }, initialVoice)

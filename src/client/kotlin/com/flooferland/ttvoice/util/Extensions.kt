@@ -33,7 +33,7 @@ object Extensions {
 
     //region Screen
     public fun Minecraft.getScreenCompat(): Screen? {
-        //? if >=26.3 {
+        //? if >=26.2 {
         /*return gui.screen()
         *///?} else {
         return screen

@@ -1,5 +1,6 @@
 package com.flooferland.ttvoice.speech
 
+import com.flooferland.ttvoice.TextToVoiceClient
 import com.flooferland.ttvoice.TextToVoiceClient.LOGGER
 import com.flooferland.ttvoice.data.ModState
 import com.flooferland.ttvoice.data.TextToVoiceConfig
@@ -91,7 +92,7 @@ class SpeechThread(val context: ISpeaker.WorldContext?) : Thread() {
         }
         val result = runCatching { speaker?.speak(text) };
         result.onFailure { err -> return Status.Failure(StatusType.Internal, err.message.toString()) }
-        result.onSuccess { info -> return Status.Success() }
+        result.onSuccess { info -> return Status.Success }
         return Status.Failure(StatusType.Internal, "Unknown; Did not succeed")
     }
 
@@ -109,8 +110,8 @@ class SpeechThread(val context: ISpeaker.WorldContext?) : Thread() {
         if (errorQueue.isNotEmpty()) {
             val callback = errorQueue.take()
             callback.invoke(error)
-            LOGGER.error("Error ${error.type} in speech thread: ${error.context}")
         }
+        LOGGER.error("Error ${error.type} in speech thread: ${error.context}")
     }
 
     private fun spawnBackend(): ISpeaker {

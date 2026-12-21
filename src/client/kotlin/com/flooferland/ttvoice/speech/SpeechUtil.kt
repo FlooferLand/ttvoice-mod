@@ -14,11 +14,11 @@ import com.flooferland.ttvoice.util.Extensions.sendInfo
 public object SpeechUtil {
     private var thread: SpeechThread? = null
 
-    fun isInitialized(): Boolean = (thread != null)
-    fun isNotInitialized(): Boolean = (thread == null)
+    fun isInitialized(): Boolean = thread != null && thread?.isAlive == true
+    fun isNotInitialized(): Boolean = !isInitialized()
 
     fun load(context: ISpeaker.WorldContext?) {
-        if (isInitialized()) return
+        unload()
         thread = SpeechThread(context)
         thread?.start()
     }
@@ -29,7 +29,7 @@ public object SpeechUtil {
     }
 
     fun speak(text: String, monophonic: Boolean = false) {
-        if (thread == null) {
+        if (isNotInitialized()) {
             LOGGER.warn("speak was called, but the audio thread was not created")
             return
         }

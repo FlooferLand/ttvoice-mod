@@ -5,6 +5,7 @@ import com.flooferland.ttvoice.registry.ModCommands
 import com.flooferland.ttvoice.registry.ModConfig
 import com.flooferland.ttvoice.registry.ModEvents
 import com.flooferland.ttvoice.registry.ModKeybinds
+import com.flooferland.ttvoice.speech.SpeechUtil
 import java.nio.file.Files
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -27,5 +28,8 @@ object TextToVoiceClient {
         ModKeybinds.registerKeybinds()
         ModEvents.registerEvents()
         ModCommands.registerCommands()
+
+        // Starting TTS
+        SpeechUtil.load(null)
     }
 }

@@ -17,8 +17,6 @@ import com.flooferland.ttvoice.util.Extensions.setCanvas
 import org.joml.Vector2i
 import kotlin.math.max
 
-const val debugDelay = false
-
 class SpeechScreen() : Screen(Component.literal("Speech screen")) {
     private lateinit var textBox: SpeechTextInputWidget
     private lateinit var speakButton: Button
@@ -214,6 +212,7 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
             )//?}
         }
         //historyWidget.render(context, mouseX, mouseY, delta);
+
         //? if >=26 {
         /*super.extractRenderState(context, mouseX, mouseY, delta)
         *///?} else {
@@ -228,7 +227,6 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
             return
         }
         error = null
-        println(text)
 
         // Debug
         if (debugDelay) {
@@ -366,5 +364,6 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
 
     companion object {
         val history = arrayListOf<String>()
+        const val debugDelay = false
     }
 }

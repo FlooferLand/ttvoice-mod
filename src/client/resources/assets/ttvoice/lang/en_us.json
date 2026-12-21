@@ -5,7 +5,7 @@
     "figura.docs.globals.ttvoice": "The global instance of TextToVoiceAPI",
 
     "-- Config screen": "",
-    "config.ttvoice.title": "Text to Voice config",
+    "config.ttvoice.title": "Text to Voice",
     "config.ttvoice.general": "General",
     "config.ttvoice.general.routeThroughVoiceChat": "Route through SimpleVoiceChat",
     "config.ttvoice.general.routeThroughVoiceChat.tooltip": "Routes TTS audio through the currently used voice chat mod",

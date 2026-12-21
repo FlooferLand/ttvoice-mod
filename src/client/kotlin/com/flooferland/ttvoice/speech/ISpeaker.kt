@@ -8,7 +8,7 @@ interface ISpeaker {
     // Types
     data class WorldContext(val player: Player, val level: ClientLevel)
     sealed interface Status {
-        class Success : Status
+        data object Success : Status
         data class Failure(val type: StatusType, val context: String? = null) : Status
     }
     enum class StatusType {
