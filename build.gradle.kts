@@ -100,7 +100,7 @@ loom {
 // I have to do this because Java and the jar format are so ancient they can't even list the files a jar contains
 val nativesIndexDir = file("${layout.buildDirectory.get()}/generated/resources")
 val nativesIndexFile = nativesIndexDir.resolve("_natives_index.txt")
-tasks.register("generateNativesIndex") {
+val generateNativesIndex = tasks.register("generateNativesIndex") {
     description = "Generates a file list because the JVM can't list files"
 
     val resourceDir = file("../../src/client/resources/native")
@@ -114,11 +114,6 @@ tasks.register("generateNativesIndex") {
             resourceDir.toPath().relativize(it.toPath()).toString().replace('\\', '/')
         })
     }
-}
-tasks.processResources {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    dependsOn("generateNativesIndex")
-    from(nativesIndexDir) { into("") }
 }
 
 fun dep(name: String): String = sc.properties.getOrNull("deps.${name}").orEmpty()
@@ -194,11 +189,13 @@ kotlin {
     jvmToolchain(java.majorVersion.toInt())
 }
 
+loomx.modJar {
+    dependsOn(generateNativesIndex)
+}
+
 tasks {
     withType<ProcessResources>().configureEach {
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        dependsOn("generateNativesIndex")
-        from(nativesIndexDir) { into("") }
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
 
         fun MutableMap<String, String>.register(key: String, value: String) {
             inputs.property(key, value)
@@ -233,6 +230,7 @@ tasks {
 
     // Includes the license file in the built mod
     withType<Jar> {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
         val name = sc.properties["mod.id"]
         inputs.property("mod_id", name)
         from("../../LICENSE") { rename { "$it-$name" } }
@@ -256,7 +254,7 @@ publishMods {
 
     // Release
     displayName.set("$modVersion for ${compatibleVersions.joinToString(", ")}")
-    //// file.set(tasks.remapJar.get().archiveFile)
+    file.set(loomx.modJar.get().archiveFile)
     changelog.set(
         rootProject.file("changelogs/$modVersion.md")
             .takeIf { it.exists() }
@@ -271,41 +269,58 @@ publishMods {
         }
     )
     modLoaders.add("fabric")
-    // dryRun = true
+    modLoaders.add("neoforge")
+    modLoaders.add("forge")
+    dryRun = true
 
+    // Dependencies
+    // TODO: Figure out a nice/safe way to add versions to the dependencies
+    val requiredDeps = setOf("simple-voice-chat", "fabric-language-kotlin")
+    val optionalDeps = setOf("modmenu", "figura")
+
+    // Modrinth
     val modrinthId = property("mod.modrinthId") as String
     val modrinthToken = runCatching { System.getenv("tokens.modrinth") }
         .getOrElse { error("Modrinth publish token wasn't provided") }
     if (modrinthId.isNotBlank() && modrinthToken != null) {
-        modrinth {
+        val common = modrinthOptions {
             projectId.set(modrinthId)
             accessToken.set(modrinthToken)
             minecraftVersions.addAll(compatibleVersions)
-
-            // TODO: Figure out a nice/safe way to add versions to the dependencies
+            requiredDeps.forEach { requires { slug = it } }
+            optionalDeps.forEach { optional { slug = it } }
+        }
+        modrinth("modrinth_fabric") {
+            from(common)
             requires { slug.set("fabric-api") }
-            requires { slug.set("fabric-language-kotlin") }
-            requires { slug.set("simple-voice-chat") }
-            optional { slug.set("modmenu") }
-            optional { slug.set("figura") }
+        }
+        modrinth("modrinth_neoforge") {
+            from(common)
+            requires { slug.set("connector") }
+            requires { slug.set("forgified-fabric-api") }
         }
     }
 
+    // Curseforge
     val curseforgeId = property("mod.curseforgeId") as String
     val curseforgeToken = runCatching { System.getenv("tokens.curseforge") }
         .getOrElse { error("Curseforge publish token wasn't provided") }
     if (curseforgeId.isNotBlank() && curseforgeToken != null) {
-        curseforge {
+        val common = curseforgeOptions {
             projectId.set(curseforgeId)
             accessToken.set(curseforgeToken)
             minecraftVersions.addAll(compatibleVersions)
-
-            // TODO: Figure out a nice/safe way to add versions to the dependencies
+            requiredDeps.forEach { requires { slug = it } }
+            optionalDeps.forEach { optional { slug = it } }
+        }
+        curseforge("curseforge_fabric") {
+            from(common)
             requires { slug.set("fabric-api") }
-            requires { slug.set("fabric-language-kotlin") }
-            requires { slug.set("simple-voice-chat") }
-            optional { slug.set("modmenu") }
-            optional { slug.set("figura") }
+        }
+        curseforge("curseforge_neoforge") {
+            from(common)
+            requires { slug.set("connector") }
+            requires { slug.set("forgified-fabric-api") }
         }
     }
 }
