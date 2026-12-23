@@ -18,6 +18,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.components.*
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.Component
+import com.flooferland.ttvoice.compat.CompatExtensions.visibleCompat
 import com.flooferland.ttvoice.compat.GuiGraphicsCompat
 import com.flooferland.ttvoice.util.Extensions.setCanvas
 import kotlin.reflect.KMutableProperty1
@@ -45,10 +46,10 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
             if (value != null) {
                 noticeLabel.message = Component.literal(value.message.orEmpty())
                     .setStyle(Style.EMPTY.applyFormats(ChatFormatting.RED, ChatFormatting.BOLD))
-                noticeLabel.visible = true
+                noticeLabel.visibleCompat = true
                 saveButton.active = false
             } else {
-                noticeLabel.visible = false
+                noticeLabel.visibleCompat = false
                 saveButton.active = true
                 warning = warning
             }
@@ -61,9 +62,9 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                 if (value != null) {
                     noticeLabel.message = Component.literal(value.message ?: value.toString())
                         .setStyle(Style.EMPTY.applyFormats(ChatFormatting.YELLOW, ChatFormatting.BOLD))
-                    noticeLabel.visible = true
+                    noticeLabel.visibleCompat = true
                 } else {
-                    noticeLabel.visible = false
+                    noticeLabel.visibleCompat = false
                 }
             }
         }
@@ -211,7 +212,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                         // Select audio device button
                         AudioConfig::device.name -> {
                             size = Vector2Int(300, 18)
-                            selectDeviceButton = Button.Builder(experimentalLabelText)
+                            selectDeviceButton = Button.builder(experimentalLabelText)
                                 {
                                     saveSettings()
                                     Minecraft.getInstance().setCanvas(SelectDeviceScreen(this))
@@ -343,7 +344,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
         // Only showing widgets of the current category
         for ((id, widgets) in widgets) {
             for (widget in widgets) {
-                widget.visible = (id == selectedCategory)
+                widget.visibleCompat = (id == selectedCategory)
             }
         }
 
@@ -368,7 +369,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
 
                     for ((id, widgets) in widgets) {
                         for (widget in widgets) {
-                            widget.visible = (id == selectedCategory)
+                            widget.visibleCompat = (id == selectedCategory)
                         }
                     }
                 }

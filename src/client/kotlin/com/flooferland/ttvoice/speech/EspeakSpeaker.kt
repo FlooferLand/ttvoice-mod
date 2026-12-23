@@ -16,7 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
-import com.flooferland.ttvoice.util.Extensions.sendInfo
+import com.flooferland.ttvoice.compat.CompatExtensions.sendInfo
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.*

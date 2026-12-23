@@ -2,10 +2,7 @@ package com.flooferland.ttvoice.util
 
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.network.chat.Component
-import net.minecraft.network.chat.HoverEvent
-import net.minecraft.network.chat.MutableComponent
-import net.minecraft.world.entity.player.Player
+import com.flooferland.ttvoice.compat.CompatExtensions.setScreenCompat
 import com.flooferland.ttvoice.ui.canvas.Canvas
 import com.flooferland.ttvoice.ui.canvas.CanvasScreen
 import kotlin.math.roundToInt
@@ -23,33 +20,7 @@ object Extensions {
         }
     }
 
-    public fun Player.sendInfo(text: Component) {
-        //? if >= 26 {
-        /*sendSystemMessage(text)
-        *///?} else {
-        displayClientMessage(text, false)
-        //?}
-    }
-
     //region Screen
-    public fun Minecraft.getScreenCompat(): Screen? {
-        //? if >=26.2 {
-        /*return gui.screen()
-        *///?} else {
-        return screen
-        //?}
-    }
-    public fun Minecraft.setScreenCompat(screen: Screen?) {
-        //? if >=26.2 {
-        /*if (screen == null) {
-            gui.setScreen(null)
-        } else {
-            setScreenAndShow(screen)
-        }
-        *///?} else {
-        setScreen(screen)
-        //?}
-    }
     public fun Minecraft.setCanvas(canvas: Canvas) {
         val screen = CanvasScreen(canvas)
         canvas.innerScreen = screen

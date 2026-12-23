@@ -52,7 +52,9 @@ class SpeechInfoLabelWidget(val screen: SpeechScreen, val font: Font) : Abstract
     override fun onPress() = onPressed()
     //?}
 
-    //? if >=26 {
+    //? if >=26.4 {
+    /*override fun extractContents(context: GuiGraphicsCompat) = render(context)
+    *///?} elif >=26 {
     /*override fun extractContents(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, a: Float) = render(context)
     *///?} elif >1.21.10 {
     /*override fun renderContents(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) = render(context)

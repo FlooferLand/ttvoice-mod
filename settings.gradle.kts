@@ -39,5 +39,6 @@ stonecutter {
         mc("26.1", arrayOf("fabric", "neoforge"))
         mc("26.2", arrayOf("fabric", "neoforge"))
         mc("26.3", arrayOf("fabric", "neoforge"))
+        mc("26.4", arrayOf("fabric", "neoforge"))
     }
 }

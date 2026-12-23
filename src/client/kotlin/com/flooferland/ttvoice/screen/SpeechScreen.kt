@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.components.*
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
+import com.flooferland.ttvoice.compat.CompatExtensions.visibleCompat
 import com.flooferland.ttvoice.compat.GuiGraphicsCompat
 import com.flooferland.ttvoice.util.Extensions.setCanvas
 import org.joml.Vector2i
@@ -177,24 +178,33 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
 
     fun setHistoryVisible(visible: Boolean) {
         ModState.config.ui.viewHistory = visible
-        historyTextWidget.visible = visible
+        historyTextWidget.visibleCompat = visible
         historyToggleButton.message = when (visible) {
             true -> Component.literal("Hide history")
             false -> Component.literal("Show history")
         }
     }
 
-    //? if >=26 {
+    //? if >=26.4 {
+    /*override fun extractRenderState(context: GuiGraphicsCompat) {
+    *///?} elif >=26 {
     /*override fun extractRenderState(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, delta: Float) {
     *///?} else {
     override fun render(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, delta: Float) {
     //?}
         context.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680)
-        if (historyTextWidget.visible) {
+        if (historyTextWidget.visibleCompat) {
             val pad = 16
+
+            //? if >=26.4 {
+            /*val pipeline = net.minecraft.client.gui.GuiPipeline.DEFAULT
+            *///?} elif >1.21.1 {
+            /*val pipeline = net.minecraft.client.renderer.RenderPipelines.GUI
+            *///?}
+
             //? if >1.21.1 {
             /*context.fill(
-                net.minecraft.client.renderer.RenderPipelines.GUI,
+                pipeline,
                 pad,
                 historyTextWidget.y - pad,
                 this.width - pad,
@@ -213,7 +223,9 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
         }
         //historyWidget.render(context, mouseX, mouseY, delta);
 
-        //? if >=26 {
+        //? if >=26.4 {
+        /*super.extractRenderState(context)
+        *///?} elif >=26 {
         /*super.extractRenderState(context, mouseX, mouseY, delta)
         *///?} else {
         super.render(context, mouseX, mouseY, delta)
@@ -340,7 +352,9 @@ class SpeechScreen() : Screen(Component.literal("Speech screen")) {
                 }
             }
 
-            //? if >26 {
+            //? if >=26.4 {
+            /*override fun extractContent(graphics: GuiGraphicsCompat, hovered: Boolean) {}
+            *///?} elif >26 {
             /*override fun extractContent(graphics: GuiGraphicsCompat, mouseX: Int, mouseY: Int, hovered: Boolean, a: Float) {}
             *///?} elif >1.21.7 {
             /*override fun renderContent(context: GuiGraphicsCompat, mouseX: Int, mouseY: Int, hovered: Boolean, deltaTicks: Float) {}

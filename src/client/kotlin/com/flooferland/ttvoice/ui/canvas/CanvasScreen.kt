@@ -14,7 +14,13 @@ internal class CanvasScreen(val canvas: Canvas) : Screen(canvas.title) {
         canvas.height = height
     }
 
-    //? if >26 {
+    //? if >=26.4 {
+    /*override fun extractRenderState(graphics: GuiGraphicsCompat) {
+        super.extractRenderState(graphics)
+        val state = DrawState.from(graphics)
+        canvas.draw(state, graphics.mouseX(), graphics.mouseY())
+    }
+    *///?} elif >26 {
     /*override fun extractRenderState(graphics: GuiGraphicsCompat, mouseX: Int, mouseY: Int, a: Float) {
         super.extractRenderState(graphics, mouseX, mouseY, a)
         val state = DrawState.from(graphics)

@@ -8,8 +8,8 @@ import com.flooferland.ttvoice.screen.SelectDeviceScreen
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
-import com.flooferland.ttvoice.util.Extensions.getScreenCompat
-import com.flooferland.ttvoice.util.Extensions.sendInfo
+import com.flooferland.ttvoice.compat.CompatExtensions.getScreenCompat
+import com.flooferland.ttvoice.compat.CompatExtensions.sendInfo
 
 public object SpeechUtil {
     private var thread: SpeechThread? = null

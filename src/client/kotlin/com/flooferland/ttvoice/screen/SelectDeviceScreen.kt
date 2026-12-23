@@ -8,6 +8,7 @@ import net.minecraft.client.*
 import net.minecraft.client.gui.components.*
 import net.minecraft.client.gui.screens.*
 import net.minecraft.network.chat.*
+import com.flooferland.ttvoice.compat.CompatExtensions.visibleCompat
 import com.flooferland.ttvoice.util.Extensions.setCanvas
 import com.flooferland.ttvoice.util.Utils
 import javax.sound.sampled.AudioSystem
@@ -117,9 +118,9 @@ class SelectDeviceScreen(val parent: Screen?) : Screen(Component.literal("Audio 
         val mixers = AudioSystem.getMixerInfo()
         val screenTooSmall = ((getButtonSize().y * 0.55) * mixers.size) > height
 
-        singleButton.visible = screenTooSmall
+        singleButton.visibleCompat = screenTooSmall
         for (button in buttons) {
-            button.visible = !screenTooSmall
+            button.visibleCompat = !screenTooSmall
         }
         updateButtonStyles()
     }

@@ -1,5 +1,7 @@
 package com.flooferland.ttvoice.registry
 
+import net.minecraft.network.chat.*
+import com.flooferland.espeak.Espeak
 import com.flooferland.ttvoice.TextToVoiceClient.MOD_ID
 import com.flooferland.ttvoice.data.ModState
 import com.flooferland.ttvoice.speech.SpeechUtil
@@ -9,22 +11,22 @@ import com.mojang.brigadier.arguments.IntegerArgumentType.integer
 import com.mojang.brigadier.arguments.StringArgumentType.getString
 import com.mojang.brigadier.arguments.StringArgumentType.greedyString
 import com.mojang.brigadier.context.CommandContext
+import com.mojang.brigadier.suggestion.Suggestions
+import com.mojang.brigadier.suggestion.SuggestionsBuilder
+import java.util.concurrent.CompletableFuture
+import javax.sound.sampled.AudioSystem
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
-import net.minecraft.commands.*
-import net.minecraft.network.chat.*
-import com.flooferland.espeak.Espeak
-import javax.sound.sampled.AudioSystem
 
 //? if < 26 {
 typealias Cmd = net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
-//? } else {
+//?} else {
 /*typealias Cmd = net.fabricmc.fabric.api.client.command.v2.ClientCommands
 *///? }
 
-
 @Suppress("unused")
 object ModCommands {
+    data class SuggestionEntry(val text: String, val tooltip: String? = null)
     enum class Commands(path: String) {
         Speak("speak"),
         StopSpeaking("stopSpeaking"),
@@ -147,6 +149,24 @@ object ModCommands {
         return 1
     }
 
+    fun suggestStrings(builder: SuggestionsBuilder, values: List<String>): CompletableFuture<Suggestions> {
+        return suggest(builder, values.map { SuggestionEntry(it) })
+    }
+    fun suggest(builder: SuggestionsBuilder, values: List<SuggestionEntry>): CompletableFuture<Suggestions> {
+        val lowerPrefix = builder.getRemaining()
+        for ((text, tooltip) in values) {
+            if (text.startsWith(lowerPrefix, ignoreCase = true)) {
+                val tooltip = tooltip?.let { Component.literal(it) }
+                if (tooltip != null) {
+                    builder.suggest(text, tooltip)
+                } else {
+                    builder.suggest(text)
+                }
+            }
+        }
+        return builder.buildFuture()
+    }
+
     fun register() {
         ClientCommandRegistrationCallback.EVENT.register() { dispatcher, registryAccess ->
             val speakCommandLiteral = Cmd.literal(Commands.Speak.command)
@@ -172,8 +192,8 @@ object ModCommands {
                                     Cmd.argument("mixer", integer())
                                         .executes(ModCommands::setMixer)
                                         .suggests({ context, builder ->
-                                            val mixers = AudioSystem.getMixerInfo().mapIndexed { i, mixer -> "($i) ${mixer.name}" }
-                                            SharedSuggestionProvider.suggest(mixers, builder)
+                                            val mixers = AudioSystem.getMixerInfo().mapIndexed { i, mixer -> SuggestionEntry(i.toString(), "($i) ${mixer.name}") }
+                                            suggest(builder, mixers)
                                         })
                                 )
                             )
@@ -190,7 +210,7 @@ object ModCommands {
                                         .executes(ModCommands::setVoice)
                                         .suggests({ context, builder ->
                                             val mixers = SpeechUtil.getVoices().mapIndexed { i, voice -> "${voice.name} ($i)" }
-                                            SharedSuggestionProvider.suggest(mixers, builder)
+                                            suggestStrings(builder, mixers)
                                         })
                                 )
                             )

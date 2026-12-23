@@ -8,9 +8,8 @@ import com.flooferland.ttvoice.util.Utils.noAudioMixerError
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.network.chat.Component
-import com.flooferland.espeak.Espeak
 import com.flooferland.espeak.EspeakLibNative
-import com.flooferland.ttvoice.util.Extensions.sendInfo
+import com.flooferland.ttvoice.compat.CompatExtensions.sendInfo
 
 object ModEvents {
     fun register() {

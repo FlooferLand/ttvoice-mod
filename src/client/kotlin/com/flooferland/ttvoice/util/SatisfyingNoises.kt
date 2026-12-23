@@ -22,6 +22,7 @@ object SatisfyingNoises {
     private fun tryPlay(event: SoundEvent, volume: Float=1f, pitch: Float=1f) {
         if (!ModState.config.ui.sounds) return
         val client = Minecraft.getInstance()
+        /*? if >=26.4 */ //val event = net.minecraft.core.Holder.direct(event)
         client.soundManager.play(SimpleSoundInstance.forUI(event, pitch, volume * 0.4f))
     }
 }

@@ -22,11 +22,13 @@ import net.minecraft.client.gui.GuiGraphics;
 @Mixin(RenderEvents.class)
 public class SVCSpeakingVisualMixin {
 	@Inject(method = "onRenderHUD", at = @At(value = "HEAD"))
-	//? if <26 {
-	public void ttvoice$forceMicIcon(GuiGraphics guiGraphics, float tickDelta, CallbackInfo ci) {
-	//?} else {
-	/*public void ttvoice$forceMicIcon(GuiGraphicsExtractor guiGraphics, float tickDelta, CallbackInfo ci) {
-	*///?}
+	//? if >=26.4 {
+	/*public void ttvoice$forceMicIcon(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+	*///?} elif >=26 {
+	/*public void ttvoice$forceMicIcon(GuiGraphicsExtractor guiGraphics, float _d, CallbackInfo ci) {
+	*///?} else {
+	public void ttvoice$forceMicIcon(GuiGraphics guiGraphics, float _d, CallbackInfo ci) {
+	//?}
 		var api = VcPlugin.Companion.getApi();
 		if (api == null) return;
 		boolean hideIcons = api.getClientConfig().getBoolean("hideIcons", false);

@@ -50,7 +50,11 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
         return Component.literal(str)
     }
 
-    //? if >=26.3 {
+    //? if >=26.4 {
+    /*override fun keyPressed(input: net.minecraft.client.input.KeyEvent): Boolean {
+        return isKeyPressed(input.key, input.keycode, input.modifiers, input.repeat)
+    }
+    *///? elif >=26.3 {
     /*override fun keyPressed(input: net.minecraft.client.input.KeyEvent): Boolean {
         return isKeyPressed(input.key, input.keycode, input.modifiers)
     }
@@ -64,7 +68,7 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
     }
     //?}
 
-    fun isKeyPressed(key: Int, keycode: Int, modifiers: Int): Boolean {
+    fun isKeyPressed(key: Int, keycode: Int, modifiers: Int, repeat: Boolean = false): Boolean {
         if (!active || !isFocused) return false
 
         // Manual handling
@@ -121,7 +125,9 @@ public class SpeechTextInputWidget(val screen: SpeechScreen, font: Font, x: Int,
         }
 
         if (!handled) {
-            //? if >=1.21.9 {
+            //? if >=26.4 {
+            /*handled = super.keyPressed(net.minecraft.client.input.KeyEvent(key, keycode, modifiers, repeat))
+            *///?} elif >=1.21.9 {
             /*handled = super.keyPressed(net.minecraft.client.input.KeyEvent(key, keycode, modifiers))
             *///?} else {
             handled = super.keyPressed(key, keycode, modifiers)

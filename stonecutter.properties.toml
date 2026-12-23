@@ -85,3 +85,13 @@ deps.fabric_api = "0.165.2+26.3"
 deps.mod_menu = "21.0.2"
 deps.simple_voice_chat = "2.6.27+26.3"
 deps.simple_voice_chat_api = "2.6.0"
+
+
+["26.4"]
+mod.mc_compat = "~26.4"
+mod.mc_releases = ["26.4"]
+
+deps.fabric_api = "0.170.1+26.4.1"
+deps.mod_menu = "22.0.0-rc.3"
+deps.simple_voice_chat = "2.6.28+26.4"
+deps.simple_voice_chat_api = "2.6.0"
