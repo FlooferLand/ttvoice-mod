@@ -274,9 +274,10 @@ publishMods {
     dryRun = true
 
     // Dependencies
-    // TODO: Figure out a nice/safe way to add versions to the dependencies
     val requiredDeps = setOf("simple-voice-chat", "fabric-language-kotlin")
     val optionalDeps = setOf("modmenu", "figura")
+
+    // NOTE: SVC's API does not work through Connector
 
     // Modrinth
     val modrinthId = property("mod.modrinthId") as String
@@ -294,11 +295,11 @@ publishMods {
             from(common)
             requires { slug.set("fabric-api") }
         }
-        modrinth("modrinth_neoforge") {
+        /*modrinth("modrinth_neoforge") {
             from(common)
             requires { slug.set("connector") }
             requires { slug.set("forgified-fabric-api") }
-        }
+        }*/
     }
 
     // Curseforge
@@ -317,10 +318,10 @@ publishMods {
             from(common)
             requires { slug.set("fabric-api") }
         }
-        curseforge("curseforge_neoforge") {
+        /*curseforge("curseforge_neoforge") {
             from(common)
             requires { slug.set("connector") }
             requires { slug.set("forgified-fabric-api") }
-        }
+        }*/
     }
 }
