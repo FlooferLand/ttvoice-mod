@@ -147,7 +147,7 @@ object ModCommands {
         return 1
     }
 
-    fun registerCommands() {
+    fun register() {
         ClientCommandRegistrationCallback.EVENT.register() { dispatcher, registryAccess ->
             val speakCommandLiteral = Cmd.literal(Commands.Speak.command)
                 .executes { context ->

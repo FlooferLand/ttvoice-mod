@@ -1,6 +1,7 @@
 package com.flooferland.espeak
 
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.result.shouldBeSuccess
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 
@@ -9,7 +10,10 @@ class EspeakLibTest : FunSpec({
 
     test("initial") {
         val result = Espeak.initialize()
-        assertTrue((result.getOrNull() ?: -1) > 1)
+        result.shouldBeSuccess()
+        result.onSuccess { sampleRate ->
+            assertTrue(sampleRate > 1)
+        }
         Espeak.terminate()
     }
 

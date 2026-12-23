@@ -38,7 +38,7 @@ enum class ModKeybinds(translationKey: String, key: Int) {
         //?}
 
     companion object {
-        fun registerKeybinds() {
+        fun register() {
             ClientTickEvents.END_CLIENT_TICK.register(ClientTickEvents.EndTick { client ->
                 // Opening the speak screen
                 while (ModKeybinds.SpeakBinding.bind.consumeClick()) {

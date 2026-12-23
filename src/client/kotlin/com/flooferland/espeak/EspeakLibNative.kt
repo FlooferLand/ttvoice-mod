@@ -3,16 +3,14 @@
 package com.flooferland.espeak
 
 import com.flooferland.ttvoice.TextToVoiceClient
-import com.flooferland.ttvoice.TextToVoiceClient.LOGGER
 import com.flooferland.ttvoice.TextToVoiceClient.MOD_ID
 import com.sun.jna.*
-import net.minecraft.client.Minecraft
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import kotlin.io.path.absolutePathString
-
+import kotlin.io.path.div
 
 /**
  * Manually (and very painfully) written native Kotlin bindings for libespeak <br/>
@@ -196,41 +194,48 @@ interface EspeakLibNative : Library {
     // Loaded native instance :3
     companion object {
         var instance: EspeakLibNative? = null
+        val loadLog = EspeakEventLog()
 
-        val targetNativesDir: Path = TextToVoiceClient.dataDir.resolve("native")
-
+        val targetNativesDir: Path = TextToVoiceClient.dataDir / "native"
         val dataDir: Path = targetNativesDir.resolve("espeak-ng-data")
 
         init {
+            load()
+        }
+
+        fun load() {
+            loadLog.clear()
+
             val libName = if ("windows" in System.getProperty("os.name").lowercase())
                 "libespeak-ng"
             else
                 "espeak-ng"
 
-            Files.createDirectories(targetNativesDir)
+            runCatching { Files.createDirectories(targetNativesDir) }
 
             // Copying out all the files
             val copyResult = runCatching {
-                val index = this::class.java.getResourceAsStream("/_natives_index.txt")
-                    ?: error("No index file found")
+                val bytes = (this::class.java.getResourceAsStream("/_natives_index.txt") ?: error("No native index file found")).use { it.readAllBytes() }
+                val files = String(bytes, StandardCharsets.UTF_8).lines().toList()
 
-                val files = String(index.readAllBytes(), StandardCharsets.UTF_8)
-                    .lines().toList()
                 for (file in files) {
-                    var stream = this::class.java.getResourceAsStream("/native/$file")
+                    val stream = this::class.java.getResourceAsStream("/native/$file")
                     if (stream == null) {
-                        LOGGER.error("Failed to read stream for file '$file'")
+                        loadLog.warnings += "Failed to read stream for file '$file'"
                         continue
                     }
-
-                    val path = targetNativesDir.resolve(file)
-                    Files.createDirectories(path.parent)
-                    Files.copy(stream, path, StandardCopyOption.REPLACE_EXISTING)
+                    try {
+                        val path = targetNativesDir.resolve(file)
+                        Files.createDirectories(path.parent)
+                        Files.copy(stream, path, StandardCopyOption.REPLACE_EXISTING)
+                    } catch (e: Throwable) {
+                        loadLog.warnings += "Failed to copy file '$file'"
+                    }
                 }
-                index.close()
             }
             copyResult.onFailure { err ->
-                error("$MOD_ID: Failed to load native library, unable to copy to '$targetNativesDir' ($err)")
+                loadLog.fatal += "$MOD_ID: Failed to copy eSpeak-NG data to '$targetNativesDir': $err"
+                loadLog.fatal += "Please try manually downloading and extracting eSpeak-NG into $targetNativesDir"
             }
 
             // Loading the library
@@ -242,7 +247,7 @@ interface EspeakLibNative : Library {
                 Native.setProtected(true)
             }
             result.onFailure {
-                error("$MOD_ID: Failed to load $libName from '$targetNativesDir'. Please try installing espeak-ng manually")
+                loadLog.fatal += "$MOD_ID: Failed to load $libName from '$targetNativesDir'. Please try installing espeak-ng manually"
             }
         }
     }

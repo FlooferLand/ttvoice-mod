@@ -98,21 +98,33 @@ loom {
 }
 
 // I have to do this because Java and the jar format are so ancient they can't even list the files a jar contains
-val nativesIndexDir = file("${layout.buildDirectory.get()}/generated/resources")
-val nativesIndexFile = nativesIndexDir.resolve("_natives_index.txt")
 val generateNativesIndex = tasks.register("generateNativesIndex") {
     description = "Generates a file list because the JVM can't list files"
 
-    val resourceDir = file("../../src/client/resources/native")
-    inputs.dir(resourceDir)
-    outputs.file(nativesIndexFile)
+    val nativesDir = layout.projectDirectory.dir("../../src/client/resources/native")
+    val outputFile = layout.buildDirectory.file("generated/resources/_natives_index.txt")
+
+    inputs.dir(nativesDir)
+    outputs.file(outputFile)
 
     doLast {
-        nativesIndexFile.parentFile.mkdirs()
-        val files = fileTree(resourceDir).matching { include("**/*") }.files
-        nativesIndexFile.writeText(files.joinToString("\n") {
-            resourceDir.toPath().relativize(it.toPath()).toString().replace('\\', '/')
-        })
+        val dir = nativesDir.asFile
+        val outputFile = outputFile.get().asFile
+        outputFile.parentFile.mkdirs()
+
+        val files = fileTree(dir).matching { include("**/*") }.files
+        outputFile.writeText(
+            files.joinToString("\n") {
+                dir.toPath().relativize(it.toPath()).toString().replace('\\', '/')
+            }.trim()
+        )
+        println("Wrote ${files.size} files to index '${outputFile.path}'")
+    }
+}
+
+sourceSets {
+    named("client") {
+        resources.srcDir(generateNativesIndex.map { it.outputs.files.singleFile.parentFile })
     }
 }
 
@@ -189,13 +201,20 @@ kotlin {
     jvmToolchain(java.majorVersion.toInt())
 }
 
-loomx.modJar {
-    dependsOn(generateNativesIndex)
-}
-
 tasks {
+    processResources {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        dependsOn(generateNativesIndex)
+    }
+
+    withType<Test>().configureEach {
+        dependsOn(generateNativesIndex)
+        useJUnitPlatform()
+    }
+
     withType<ProcessResources>().configureEach {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        dependsOn(generateNativesIndex)
 
         fun MutableMap<String, String>.register(key: String, value: String) {
             inputs.property(key, value)
@@ -233,8 +252,8 @@ tasks {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
         val name = sc.properties["mod.id"]
         inputs.property("mod_id", name)
-        from("../../LICENSE") { rename { "$it-$name" } }
-        from("../../LICENSE_EXT") { rename { "$it-$name" } }
+        from("../../LICENSE") { rename { "$it-$name.txt" } }
+        from("../../LICENSE_EXT") { rename { "$it-$name.txt" } }
     }
 
     register<Copy>("buildAndCollect") {
@@ -242,7 +261,6 @@ tasks {
         description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
 
         inputs.property("version", sc.properties["mod.version"])
-        // loomx.mod(Sources)Jar returns the jar task for the applied loom variant
         from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
     }

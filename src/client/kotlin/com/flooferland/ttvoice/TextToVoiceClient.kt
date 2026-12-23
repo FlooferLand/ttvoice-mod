@@ -25,9 +25,9 @@ object TextToVoiceClient {
         ModConfig.loadOrDefault()
 
         // Registering other things
-        ModKeybinds.registerKeybinds()
-        ModEvents.registerEvents()
-        ModCommands.registerCommands()
+        ModKeybinds.register()
+        ModEvents.register()
+        ModCommands.register()
 
         // Starting TTS
         SpeechUtil.load(null)

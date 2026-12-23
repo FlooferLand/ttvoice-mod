@@ -9,12 +9,14 @@ import kotlin.io.path.pathString
 
 // TODO: Thoroughly check everything over and make sure it's safe
 
-/** Safe nearly 1:1  Kotlin wrapping around the native lib, so the JVM won't go KABOOM */
+/** Safe nearly 1:1 Kotlin wrapping around the native lib, so the JVM won't go KABOOM */
 object Espeak {
-    private val lib: EspeakLibNative get() = EspeakLibNative.instance!!
+    private val lib: EspeakLibNative? get() = EspeakLibNative.instance
+    private val libFailedError get() = Error("Failed to get native library")
 
     /** @see EspeakLibNative.espeak_Initialize */
     fun initialize(output: AudioOutput = AudioOutput.Playback, bufferSize: Int = 300, path: String? = EspeakLibNative.dataDir.pathString, options: Int = 0): Result<Int> {
+        val lib = lib ?: return Result.failure(libFailedError)
         val sampleRate = lib.espeak_Initialize(output.int, bufferSize, path, options)
         if (sampleRate == ErrorType.InternalError.int) {
             return Result.failure(Error("eSpeak initialization encountered an internal error"))
@@ -24,6 +26,7 @@ object Espeak {
 
     /** @see EspeakLibNative.espeak_Synth */
     fun synth(text: String, position: Espeak.Position = Espeak.Position(), flags: Int = CharFlags.Auto.b or Flags.EndPause.b, uniqueId: IntArray? = null, userData: Pointer? = null): Error? {
+        val lib = lib ?: return libFailedError
         val status = lib.espeak_Synth(
             text, text.toByteArray().size,
             EspeakLibNative.UnsignedInt(position.start), position.type.int, EspeakLibNative.UnsignedInt(position.end), flags,
@@ -37,6 +40,7 @@ object Espeak {
 
     /** @see EspeakLibNative.espeak_Cancel */
     fun cancel(): Error? {
+        val lib = lib ?: return libFailedError
         val status = lib.espeak_Cancel()
         if (status == ErrorType.InternalError.int) {
             return Error("eSpeak failed to cancel current playback")
@@ -49,11 +53,12 @@ object Espeak {
      * @see EspeakLibNative.espeak_IsPlaying
      */
     fun isPlaying(): Boolean {
-        return lib.espeak_IsPlaying() == 1
+        return lib?.espeak_IsPlaying() == 1
     }
 
     /** @see EspeakLibNative.espeak_Terminate */
     fun terminate(): Error? {
+        val lib = lib ?: return libFailedError
         val status = lib.espeak_Terminate()
         if (status == ErrorType.InternalError.int) {
             return Error("eSpeak failed to terminate")
@@ -64,12 +69,12 @@ object Espeak {
     /** Check the "see" section for the callback
      * @see EspeakLibNative.SynthCallback.callback */
     fun setSynthCallback(callback: (wav: Pointer?, numSamples: Int, events: Pointer?) -> Int) {
-        lib.espeak_SetSynthCallback(callback)
+        lib?.espeak_SetSynthCallback(callback)
     }
 
     /** Get the version number */
     fun getVersion(): String {
-        val version = lib.espeak_Info() ?: "Unknown"
+        val version = lib?.espeak_Info() ?: "Unknown"
         return version
     }
 
@@ -80,13 +85,13 @@ object Espeak {
      * @see EspeakLibNative.espeak_ListVoices */
     fun listVoices(): List<Voice> {
         val voices = mutableListOf<Voice>()
-        val arrayPointer = lib.espeak_ListVoices(null)
+        val arrayPointer = lib?.espeak_ListVoices(null) ?: return emptyList()
 
         val ptrSize = Native.POINTER_SIZE.toLong()
         var id = 0
         while (true) {
             val result = runCatching {
-                val pointer = arrayPointer?.getPointer(id * ptrSize) ?: return@listVoices voices
+                val pointer = arrayPointer.getPointer(id * ptrSize) ?: return@listVoices voices
                 if (pointer == Pointer.NULL) return@listVoices voices
                 Voice.fromPointer(pointer).getOrThrow()
             }
@@ -103,6 +108,7 @@ object Espeak {
     /** Sets the voice to a known voice's name
      * @see EspeakLibNative.espeak_SetVoiceByName */
     fun setVoice(name: String): Error? {
+        val lib = lib ?: return libFailedError
         val status = lib.espeak_SetVoiceByName(name)
         if (status == ErrorType.InternalError.int) {
             return Error("eSpeak failed to set the voice (Internal error)")
@@ -113,7 +119,7 @@ object Espeak {
     /** Gets the current voice
      * @see EspeakLibNative.espeak_GetCurrentVoice */
     fun getVoice(): Voice? {
-        val pointer = lib.espeak_GetCurrentVoice()
+        val pointer = lib?.espeak_GetCurrentVoice()
         if (pointer == null || pointer == Pointer.NULL) return null
         return Voice.fromPointer(pointer).getOrNull()
     }
@@ -126,8 +132,7 @@ object Espeak {
         val identifier: String,
         val gender: Gender,
         val age: UByte,
-        val variant: Byte,
-
+        val variant: Byte
     ) {
         companion object {
             fun fromPointer(pointer: Pointer): Result<Voice> {
@@ -219,12 +224,9 @@ object Espeak {
         BufferFull,
         NotFound;
 
-        val int: Int
-            get() = ordinal
-
+        val int: Int get() = ordinal
         companion object {
-            val ok: Int
-                get() = 0
+            val ok: Int get() = 0
         }
     }
 }
