@@ -299,7 +299,7 @@ publishMods {
     // NOTE: SVC's API does not work through Connector
 
     // Modrinth
-    val modrinthId = property("mod.modrinthId") as String
+    val modrinthId = sc.properties["mod.modrinthId"]
     val modrinthToken = runCatching { System.getenv("tokens.modrinth") }
         .getOrElse { error("Modrinth publish token wasn't provided") }
     if (modrinthId.isNotBlank() && modrinthToken != null) {
@@ -322,7 +322,7 @@ publishMods {
     }
 
     // Curseforge
-    val curseforgeId = property("mod.curseforgeId") as String
+    val curseforgeId = sc.properties["mod.curseforgeId"]
     val curseforgeToken = runCatching { System.getenv("tokens.curseforge") }
         .getOrElse { error("Curseforge publish token wasn't provided") }
     if (curseforgeId.isNotBlank() && curseforgeToken != null) {
