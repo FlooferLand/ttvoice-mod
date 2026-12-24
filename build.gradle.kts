@@ -1,3 +1,6 @@
+import dev.eav.tomlkt.asTomlArray
+import dev.eav.tomlkt.asTomlLiteral
+import dev.eav.tomlkt.asTomlTable
 import org.gradle.kotlin.dsl.minecraft
 
 // Based on Kiku's Stonecutter template thank you Kiku :3 :3
@@ -24,7 +27,7 @@ plugins {
     kotlin("jvm") version "2.3.10"
     id("com.google.devtools.ksp") version "2.3.5"
     id("dev.kikugie.loom-back-compat")
-    id("me.modmuss50.mod-publish-plugin") version "1.1.0"
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
 }
 
 version = "${sc.properties["mod.version"]}+${sc.current.version}"
@@ -41,7 +44,6 @@ val requiredJava: JavaVersion = when {
     else -> JavaVersion.VERSION_1_8
 }
 
-// Used for publishing on Modrinth and Curseforge
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
     ?.asList().orEmpty().map { it.toString() }
 
@@ -270,6 +272,10 @@ publishMods {
     // Utils
     val modVersion = sc.properties["mod.version"]
 
+    //if (compatibleVersions.isEmpty()) {
+    //    error("Missing compatible versions")
+    //}
+
     // Release
     displayName.set("$modVersion for ${compatibleVersions.joinToString(", ")}")
     file.set(loomx.modJar.get().archiveFile)
@@ -290,7 +296,7 @@ publishMods {
     // modLoaders.add("neoforge")
     // modLoaders.add("forge")
 
-    // dryRun = true
+    dryRun = true
 
     // Dependencies
     val requiredDeps = setOf("simple-voice-chat", "fabric-language-kotlin")
@@ -299,48 +305,38 @@ publishMods {
     // NOTE: SVC's API does not work through Connector
 
     // Modrinth
-    val modrinthId = sc.properties["mod.modrinthId"]
-    val modrinthToken = runCatching { System.getenv("tokens.modrinth") }
-        .getOrElse { error("Modrinth publish token wasn't provided") }
-    if (modrinthId.isNotBlank() && modrinthToken != null) {
-        val common = modrinthOptions {
-            projectId.set(modrinthId)
-            accessToken.set(modrinthToken)
-            minecraftVersions.addAll(compatibleVersions)
-            requiredDeps.forEach { requires { slug = it } }
-            optionalDeps.forEach { optional { slug = it } }
-        }
-        modrinth("modrinth_fabric") {
-            from(common)
-            requires { slug.set("fabric-api") }
-        }
-        /*modrinth("modrinth_neoforge") {
-            from(common)
-            requires { slug.set("connector") }
-            requires { slug.set("forgified-fabric-api") }
-        }*/
+    val mr = modrinthOptions {
+        projectId = sc.properties["mod.modrinthId"]
+        accessToken = providers.environmentVariable("tokens.modrinth")
+        minecraftVersions.addAll(compatibleVersions)
+        requiredDeps.forEach { requires { slug = it } }
+        optionalDeps.forEach { optional { slug = it } }
     }
+    modrinth {
+        from(mr)
+        requires { slug.set("fabric-api") }
+    }
+    /*modrinth("modrinth_neoforge") {
+        from(mr)
+        requires { slug.set("connector") }
+        requires { slug.set("forgified-fabric-api") }
+    }*/
 
     // Curseforge
-    val curseforgeId = sc.properties["mod.curseforgeId"]
-    val curseforgeToken = runCatching { System.getenv("tokens.curseforge") }
-        .getOrElse { error("Curseforge publish token wasn't provided") }
-    if (curseforgeId.isNotBlank() && curseforgeToken != null) {
-        val common = curseforgeOptions {
-            projectId.set(curseforgeId)
-            accessToken.set(curseforgeToken)
-            minecraftVersions.addAll(compatibleVersions)
-            requiredDeps.forEach { requires { slug = it } }
-            optionalDeps.forEach { optional { slug = it } }
-        }
-        curseforge("curseforge_fabric") {
-            from(common)
-            requires { slug.set("fabric-api") }
-        }
-        /*curseforge("curseforge_neoforge") {
-            from(common)
-            requires { slug.set("connector") }
-            requires { slug.set("forgified-fabric-api") }
-        }*/
+    val cf = curseforgeOptions {
+        projectId = sc.properties["mod.curseforgeId"]
+        accessToken = providers.environmentVariable("tokens.curseforge")
+        minecraftVersions.addAll(compatibleVersions)
+        requiredDeps.forEach { requires { slug = it } }
+        optionalDeps.forEach { optional { slug = it } }
     }
+    curseforge {
+        from(cf)
+        requires { slug.set("fabric-api") }
+    }
+    /*curseforge("curseforge_neoforge") {
+        from(cf)
+        requires { slug.set("connector") }
+        requires { slug.set("forgified-fabric-api") }
+    }*/
 }

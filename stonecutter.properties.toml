@@ -3,6 +3,7 @@ mod.id = "ttvoice"
 mod.name = "Text To Voice"
 mod.group = "com.flooferland"
 mod.version = "1.2.0"
+
 mod.modrinthId = "VzO1F7B7"
 mod.curseforgeId = "1363597"
 
