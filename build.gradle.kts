@@ -175,8 +175,6 @@ dependencies {
 
     // Testing
     testImplementation("net.fabricmc:fabric-loader-junit:${dep("fabric_loader")}")
-    testImplementation("io.kotest:kotest-runner-junit5:${dep("junit")}")
-    testImplementation(kotlin("test"))
 }
 
 loom {

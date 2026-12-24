@@ -1,14 +1,23 @@
 package com.flooferland.espeak
 
-import io.kotest.core.spec.style.FunSpec
-import io.kotest.matchers.result.shouldBeSuccess
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.ClassOrderer
+import org.junit.jupiter.api.MethodOrderer
+import org.junit.jupiter.api.Order
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestClassOrder
+import org.junit.jupiter.api.TestMethodOrder
 
-class EspeakLibTest : FunSpec({
+@TestMethodOrder(MethodOrderer.OrderAnnotation::class)
+@TestClassOrder(ClassOrderer.OrderAnnotation::class)
+@Order(1)
+class EspeakLibTest {
     val expectedChunks = 11
 
-    test("initial") {
+    @Test
+    @Order(1)
+    fun initial() {
         val result = Espeak.initialize()
         result.getOrThrow()
         result.onSuccess { sampleRate ->
@@ -17,7 +26,23 @@ class EspeakLibTest : FunSpec({
         Espeak.terminate()
     }
 
-    test("speak") {
+    @Test
+    @Order(2)
+    fun listVoices() {
+        val result = Espeak.initialize(Espeak.AudioOutput.Synchronous)
+        assertTrue((result.getOrNull() ?: -1) > 1)
+
+        var voices = Espeak.listVoices()
+        for (voice in voices) {
+            println("- Voice: (name=${voice.name}) (lang=${voice.language}) (gender=${voice.gender}) (age=${voice.age})")
+        }
+        assertTrue(voices.isNotEmpty())
+        Espeak.terminate()
+    }
+
+    @Test
+    @Order(3)
+    fun speak() {
         var chunkCount = 0
         Espeak.initialize(Espeak.AudioOutput.Synchronous, 300)
         Espeak.setSynthCallback { wav, numberOfSamples, events ->
@@ -35,16 +60,4 @@ class EspeakLibTest : FunSpec({
         println("Total: $chunkCount chunks")
         Espeak.terminate()
     }
-
-    test("list voices") {
-        val result = Espeak.initialize(Espeak.AudioOutput.Synchronous)
-        assertTrue((result.getOrNull() ?: -1) > 1)
-
-        var voices = Espeak.listVoices()
-        for (voice in voices) {
-            println("- Voice: (name=${voice.name}) (lang=${voice.language}) (gender=${voice.gender}) (age=${voice.age})")
-        }
-        assertTrue(voices.isNotEmpty())
-        Espeak.terminate()
-    }
-})
+}
