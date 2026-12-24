@@ -10,7 +10,7 @@ class EspeakLibTest : FunSpec({
 
     test("initial") {
         val result = Espeak.initialize()
-        result.shouldBeSuccess()
+        result.getOrThrow()
         result.onSuccess { sampleRate ->
             assertTrue(sampleRate > 1)
         }
