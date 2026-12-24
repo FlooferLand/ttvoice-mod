@@ -29,5 +29,6 @@ jobs:
 
             - name: Fix wrapper permissions
               run: chmod +x ./gradlew
-            - name: Test with Gradle
-              run: ./gradlew test
+
+            - name: Testing on ${{ matrix.sys.os }}
+              run: ./gradlew test --stacktrace
