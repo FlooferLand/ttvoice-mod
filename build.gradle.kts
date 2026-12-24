@@ -287,8 +287,8 @@ publishMods {
         }
     )
     modLoaders.add("fabric")
-    modLoaders.add("neoforge")
-    modLoaders.add("forge")
+    // modLoaders.add("neoforge")
+    // modLoaders.add("forge")
     dryRun = true
 
     // Dependencies
