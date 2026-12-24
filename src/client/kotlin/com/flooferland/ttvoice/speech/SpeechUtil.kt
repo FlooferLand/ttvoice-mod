@@ -74,7 +74,7 @@ public object SpeechUtil {
         return thread?.isSpeaking() ?: false
     }
 
-    fun updateVoice(id: String? = ModState.config.voice.espeak.name) {
+    fun updateVoice(id: String? = ModState.config.voice.espeak.id) {
         val voice: String? = id ?: thread?.defaultVoice
         if (voice != null) {
             Espeak.setVoice(voice)

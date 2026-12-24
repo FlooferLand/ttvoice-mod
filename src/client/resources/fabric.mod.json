@@ -3,11 +3,12 @@
 	"id": "ttvoice",
 	"version": "$version",
 	"name": "Text to Voice",
-	"description": "Type to speak!\nA text-to-speech mod for modern Minecraft that allows you to speak through voice chat mods without having a mic.\nUse commands, or the keybind to activate it.",
+	"description": "Text-to-speech mod for modern Minecraft that allows you to speak through voice chat mods without having a mic.\nUse commands or the keybind to activate it.",
 	"authors": ["FlooferLand"],
 	"contact": {
-		"homepage": "https://flooferland.com/",
-		"sources": "https://github.com/FlooferLand/ttvoice"
+		"homepage": "https://modrinth.com/mod/text-to-voice",
+		"issues": "https://github.com/FlooferLand/ttvoice-mod/issues",
+		"sources": "https://github.com/FlooferLand/ttvoice-mod"
 	},
 	"license": "GPL-3.0",
 	"icon": "assets/ttvoice/textures/icon.png",

@@ -194,12 +194,12 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
             }
 
             // Loop and populate all the props
-            val offset = MutVector2Int(10, titleLabel.width)
+            val startPos = MutVector2Int(10, 30 + titleLabel.y + titleLabel.height)
             for (field in categoryValue::class.memberProperties) {
                 val fieldName = field.name
                 val fieldInitialValue = (field as KProperty1<Any, *>).get(categoryValue)
 
-                val position = Vector2Int(offset.x, offset.y)
+                val position = Vector2Int(startPos.x, startPos.y)
                 var size = Vector2Int(0, 0)
 
                 val translationString = "config.${MOD_ID}.${categoryName}.${fieldName}"
@@ -208,6 +208,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
 
                 run {
                     // Manually displayed
+                    // TODO: Fix this it is scuffed as shit
                     when (fieldName) {
                         // Select audio device button
                         AudioConfig::device.name -> {
@@ -250,14 +251,17 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                         // --------------------
 
                         // Voices picker cycling button
-                        VoiceConfig::espeak::name.name -> {
+                        "id"-> {
                             size = Vector2Int(300, 18)
                             val voices = SpeechUtil.getVoices()
                             var initialVoice: Espeak.Voice? = null
+                            var defaultVoice: Espeak.Voice? = null
                             for (voice in voices) {
-                                if (((fieldInitialValue as String?) ?: SpeechThread.DEFAULT_VOICE) == voice.identifier) {
+                                if (voice.identifier == (fieldInitialValue as String?)) {
                                     initialVoice = voice
-                                    break
+                                }
+                                if (voice.identifier == SpeechThread.DEFAULT_VOICE) {
+                                    defaultVoice = voice
                                 }
                             }
                             if (initialVoice == null) {
@@ -267,17 +271,26 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                                 error = Error("Failed to get voices. Make sure you're using the right Java version (initialVoice == null, ${voices.size} voices total)")
                                 break;
                             }
-                            val b = Utils.createCycleButton({ Component.literal(it.name) }, initialVoice)
-                                .withTooltip { _ -> Tooltip.create(Component.literal("The TTS voice preset.\n\nShift-click to scroll back.")) }
+                            val button = Utils.createCycleButton({ Component.literal(it.name) }, initialVoice)
+                                .withTooltip { _ -> Tooltip.create(Component.literal("The TTS voice preset.")) }
                                 .withValues(voices)
                                 .create(position.x, position.y, size.x, size.y, labelText)
                                 { _, v ->
-                                    currentConfig.voice.espeak.name = v.identifier
+                                    currentConfig.voice.espeak.id = v.identifier
                                     updateMarkDirty()
-                                    SpeechUtil.updateVoice(currentConfig.voice.espeak.name)
+                                    SpeechUtil.updateVoice(currentConfig.voice.espeak.id)
                                     SpeechUtil.playTest()
                                 }
-                            addConfigWidget(b)
+                            addConfigWidget(button)
+                            val reset = Button.builder(Component.literal("Reset")) {
+                                button.value = defaultVoice ?: initialVoice
+
+                                currentConfig.voice.espeak.id = button.value.identifier
+                                updateMarkDirty()
+                                SpeechUtil.updateVoice(currentConfig.voice.espeak.id)
+                                SpeechUtil.playTest()
+                            }.pos(button.x + button.width + 5, position.y).size(60, size.y).build()
+                            addConfigWidget(reset)
                             return@run
                         }
                     }
@@ -315,7 +328,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                         String::class -> {
                             size = Vector2Int(300, 35)
 
-                            val label = StringWidget(offset.x + 5, offset.y, 200, 15, labelText, font)
+                            val label = StringWidget(startPos.x + 5, startPos.y, 200, 15, labelText, font)
                             addRenderableWidget(label)
                             addConfigWidget(label)
 
@@ -337,7 +350,7 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
                 }
 
                 val pad = 5;
-                offset.y += (size.y + pad)
+                startPos.y += (size.y + pad)
             }
         }
 

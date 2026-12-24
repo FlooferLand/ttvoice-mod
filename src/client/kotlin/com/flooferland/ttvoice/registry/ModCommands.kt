@@ -6,8 +6,6 @@ import com.flooferland.ttvoice.TextToVoiceClient.MOD_ID
 import com.flooferland.ttvoice.data.ModState
 import com.flooferland.ttvoice.speech.SpeechUtil
 import com.flooferland.ttvoice.util.SatisfyingNoises
-import com.mojang.brigadier.arguments.IntegerArgumentType.getInteger
-import com.mojang.brigadier.arguments.IntegerArgumentType.integer
 import com.mojang.brigadier.arguments.StringArgumentType.getString
 import com.mojang.brigadier.arguments.StringArgumentType.greedyString
 import com.mojang.brigadier.context.CommandContext
@@ -31,9 +29,8 @@ object ModCommands {
         Speak("speak"),
         StopSpeaking("stopSpeaking"),
         VoiceSet("voice set"),
-        VoiceSetExact("voice setExact"),
         MixerSet("mixer set"),
-        MixerSetExact("mixer setExact");
+        ;
 
         val command: String
         val subcommand: String
@@ -68,84 +65,24 @@ object ModCommands {
     }
 
     fun setVoice(context: CommandContext<FabricClientCommandSource>): Int {
-        val voice = getString(context, "voice")
-        val substr = voice.substringAfterLast('(').substringBeforeLast(')')
-        val num = substr.toIntOrNull() ?: voice.toIntOrNull()
-        if (num == null) {
-            context.source.sendError(Component.literal("Argument '$substr' is not a valid voice"))
-            return 0
-        }
+        val voiceName = getString(context, "voice").trim()
+        val voice = Espeak.listVoices().firstOrNull { it.name.equals(voiceName, ignoreCase = true) } ?: return 0
 
-        ModState.config.voice.espeak.name = Espeak.listVoices()[num].name
-        SpeechUtil.updateVoice(ModState.config.voice.espeak.name)
-        context.source.sendFeedback(Component.literal("New voice set as '${ModState.config.voice.espeak.name}'! ($num)"))
+        ModState.config.voice.espeak.id = voice.identifier
+        SpeechUtil.updateVoice(ModState.config.voice.espeak.id)
+        context.source.sendFeedback(Component.literal("New voice set as '${voice.name}'! (${voice.identifier})"))
         return 1
     }
 
     fun setMixer(context: CommandContext<FabricClientCommandSource>): Int {
-        val mixer = getInteger(context, "mixer")
-        val mixerInfo = AudioSystem.getMixerInfo()
-        if (mixer < 0 || mixer > mixerInfo.size - 1) {
-            context.source.sendError(Component.literal("Selected device doesn't exist"))
-            return 0
-        }
+        val mixerName = getString(context, "mixer").trim()
+        val mixer = AudioSystem.getMixerInfo().indexOfFirst { it.name.equals(mixerName, ignoreCase = true) }
+
         SatisfyingNoises.playSuccess()
         ModState.config.audio.device = mixer
         context.source.sendFeedback(
-            Component.literal("\nAudio mixer was successfully set to ")
-                //? if <1.21 {
-                .append(
-                    Component.literal(mixerInfo[mixer].name)
-                        .setStyle(Style.EMPTY.withBold(true)
-                        .withHoverEvent(HoverEvent( HoverEvent.Action.SHOW_TEXT, Component.literal("Device ID $mixer"))))
-                )
-                //?}
+            Component.literal("\nAudio mixer was successfully set to ").append(mixerName)
         )
-        return 1
-    }
-
-    fun setMixerFromList(context: CommandContext<FabricClientCommandSource>): Int {
-        val mixerText = Component.empty()
-        val mixerInfo = AudioSystem.getMixerInfo()
-        for ((i, mixer) in mixerInfo.withIndex()) {
-            val isVoicemeeterOutMixer = mixer.description.lowercase().contains("port mixer")
-            mixerText.append(Component.literal("- "));
-            mixerText.append(
-                Component.literal(mixer.name)
-                    .setStyle(
-                        Style.EMPTY
-                            .withBold(isVoicemeeterOutMixer)
-                            //? if <1.21 {
-                            .withColor(if (isVoicemeeterOutMixer) net.minecraft.ChatFormatting.GREEN else net.minecraft.ChatFormatting.WHITE)
-                            .withHoverEvent(HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("${mixer.description} (Device ID $i)")))
-                            .withClickEvent(ClickEvent(ClickEvent.Action.RUN_COMMAND, Commands.MixerSetExact.withParams(i)))
-                            //?}
-                    )
-            )
-            mixerText.append(Component.literal("\n"))
-        }
-        context.source.sendFeedback(mixerText)
-        return 1
-    }
-
-    fun setVoiceFromList(context: CommandContext<FabricClientCommandSource>): Int {
-        val voiceText = Component.empty()
-        for ((i, voice) in SpeechUtil.getVoices().withIndex()) {
-            voiceText.append(Component.literal("- "));
-            voiceText.append(
-                Component.literal(voice.name)
-                    .setStyle(
-                        Style.EMPTY
-                            //? if <1.21 {
-                            .withColor(net.minecraft.ChatFormatting.WHITE)
-                            .withHoverEvent(HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("${voice.name} (id=${voice.identifier})")))
-                            .withClickEvent(ClickEvent(ClickEvent.Action.RUN_COMMAND, Commands.VoiceSetExact.withParams(i)))
-                            //?}
-                    )
-            )
-            voiceText.append(Component.literal("\n"))
-        }
-        context.source.sendFeedback(voiceText)
         return 1
     }
 
@@ -188,35 +125,27 @@ object ModCommands {
                     .then(
                         Cmd.literal(Commands.MixerSet.command)
                             .then(
-                                Cmd.literal(Commands.MixerSetExact.subcommand).then(
-                                    Cmd.argument("mixer", integer())
+                                Cmd.literal(Commands.MixerSet.subcommand).then(
+                                    Cmd.argument("mixer", greedyString())
                                         .executes(ModCommands::setMixer)
                                         .suggests({ context, builder ->
-                                            val mixers = AudioSystem.getMixerInfo().mapIndexed { i, mixer -> SuggestionEntry(i.toString(), "($i) ${mixer.name}") }
-                                            suggest(builder, mixers)
+                                            val mixers = AudioSystem.getMixerInfo().map { it.name }
+                                            suggestStrings(builder, mixers)
                                         })
                                 )
-                            )
-                            .then(
-                                Cmd.literal(Commands.MixerSet.subcommand)
-                                    .executes(ModCommands::setMixerFromList)
                             )
                     )
                     .then(
                         Cmd.literal(Commands.VoiceSet.command)
                             .then(
-                                Cmd.literal(Commands.VoiceSetExact.subcommand).then(
+                                Cmd.literal(Commands.VoiceSet.subcommand).then(
                                     Cmd.argument("voice", greedyString())
                                         .executes(ModCommands::setVoice)
                                         .suggests({ context, builder ->
-                                            val mixers = SpeechUtil.getVoices().mapIndexed { i, voice -> "${voice.name} ($i)" }
-                                            suggestStrings(builder, mixers)
+                                            val voices = SpeechUtil.getVoices().map { it.name }
+                                            suggestStrings(builder, voices)
                                         })
                                 )
-                            )
-                            .then(
-                                Cmd.literal(Commands.VoiceSet.subcommand)
-                                    .executes(ModCommands::setVoiceFromList)
                             )
                     )
             )

@@ -1,5 +1,6 @@
 package com.flooferland.ttvoice.data
 
+import com.flooferland.ttvoice.speech.SpeechThread
 import com.moandjiezana.toml.Toml
 import com.moandjiezana.toml.TomlWriter
 
@@ -16,7 +17,7 @@ data class TextToVoiceConfig(
         var hearSelf: Boolean = true,
     )
     data class VoiceConfig(val espeak: Espeak) {
-        data class Espeak(var name: String? = null)
+        data class Espeak(var id: String = SpeechThread.DEFAULT_VOICE)
     }
     data class AudioConfig(
         var device: Int = -1,
