@@ -272,10 +272,6 @@ publishMods {
     // Utils
     val modVersion = sc.properties["mod.version"]
 
-    //if (compatibleVersions.isEmpty()) {
-    //    error("Missing compatible versions")
-    //}
-
     // Release
     displayName.set("$modVersion for ${compatibleVersions.joinToString(", ")}")
     file.set(loomx.modJar.get().archiveFile)
