@@ -289,7 +289,8 @@ publishMods {
     modLoaders.add("fabric")
     // modLoaders.add("neoforge")
     // modLoaders.add("forge")
-    dryRun = true
+
+    // dryRun = true
 
     // Dependencies
     val requiredDeps = setOf("simple-voice-chat", "fabric-language-kotlin")
